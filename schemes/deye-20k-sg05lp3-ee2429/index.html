@@ -430,7 +430,7 @@
             </label>
             <label class="slider-label">
               <span class="slider-top"><span class="muted">Будинок</span><span id="valLoad" class="mono bold">8.0 кВт</span></span>
-              <input id="slLoad" type="range" min="0" max="35" step="0.5" value="8" class="sl-load" />
+              <input id="slLoad" type="range" min="0" max="30" step="0.5" value="8" class="sl-load" />
             </label>
             <label class="slider-label">
               <span class="slider-top"><span class="muted">АКБ SOC</span><span id="valSoc" class="mono bold">65%</span></span>
@@ -744,7 +744,7 @@
               <circle cx="0" cy="15" r="2.8" fill="#0f172a"/>
               <line id="bladeQf1" x1="0" y1="15" x2="0" y2="-15" stroke="#15803d" stroke-width="3.0" stroke-linecap="round"/>
               <text x="18" y="-3" font-size="12" font-weight="700" fill="#0f172a">QF1 Ввід</text>
-              <text x="18" y="13" font-size="12" fill="#475569">3P C63 10кА</text>
+              <text x="18" y="13" font-size="12" fill="#475569">3P C40 10кА</text>
             </g>
 
             <!-- Live Grid Current Callout -->
@@ -774,10 +774,10 @@
               <circle cx="-15" cy="0" r="2.8" fill="#0f172a"/>
               <line id="bladeQf2" x1="-15" y1="0" x2="15" y2="0" stroke="#15803d" stroke-width="3.0" stroke-linecap="round"/>
               <text x="0" y="24" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">QF2 GRID</text>
-              <text x="0" y="39" font-size="12" fill="#475569" text-anchor="middle">3P C63 10кА</text>
+              <text x="0" y="39" font-size="12" fill="#475569" text-anchor="middle">3P C40 10кА</text>
             </g>
             <!-- Cable label GRID->Inv -->
-            <text x="860" y="322" font-size="12" font-weight="600" fill="#1e3a8a" text-anchor="middle">ВВГнг-LS 5×16 мм² Cu</text>
+            <text x="860" y="322" font-size="12" font-weight="600" fill="#1e3a8a" text-anchor="middle">ВВГнг-LS 5×10 мм² Cu</text>
 
             <!-- QF3: Canonical IEC 60617 S00288 + S00321 + S00322 Horizontal Circuit Breaker (HCB11THM) -->
             <g id="symQf3" class="svg-click" data-brk="qf3" transform="translate(756,424)">
@@ -790,15 +790,15 @@
               <circle cx="-15" cy="0" r="2.8" fill="#0f172a"/>
               <line id="bladeQf3" x1="-15" y1="0" x2="15" y2="0" stroke="#15803d" stroke-width="3.0" stroke-linecap="round"/>
               <text x="0" y="24" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">QF3 LOAD</text>
-              <text x="0" y="39" font-size="12" fill="#475569" text-anchor="middle">3P C63 10кА</text>
+              <text x="0" y="39" font-size="12" fill="#475569" text-anchor="middle">3P C40 10кА</text>
             </g>
             <!-- Cable label LOAD -->
-            <text x="908" y="446" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle">ВВГнг-LS 5×16 мм² Cu</text>
+            <text x="908" y="446" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle">ВВГнг-LS 5×10 мм² Cu</text>
             <text x="908" y="462" font-size="12" fill="#475569" text-anchor="middle">(N-LOAD окремо!)</text>
 
             <!-- Transit cable label -->
             <text x="1128" y="314" font-size="12" font-weight="700" fill="#1e3a8a">ТРАНЗИТ</text>
-            <text x="1128" y="330" font-size="12" font-weight="600" fill="#1e3a8a">5×16 мм² Cu</text>
+            <text x="1128" y="330" font-size="12" font-weight="600" fill="#1e3a8a">5×10 мм² Cu</text>
             <text x="1128" y="346" font-size="12" fill="#475569">(обхід інв.)</text>
 
             <!-- 5. QS-BP: Canonical IEC 60617 S00227 + S00289 3-Position Changeover Switch-Disconnector I-0-II -->
@@ -828,7 +828,7 @@
               <line id="bladeQsBp" x1="0" y1="24" x2="-35" y2="-16" stroke="#7c3aed" stroke-width="3.6" stroke-linecap="round"/>
               <!-- Device tag to the right -->
               <text x="48" y="8" font-size="12.5" font-weight="800" fill="#854d0e">QS-BP</text>
-              <text x="48" y="24" font-size="12" font-weight="600" fill="#475569">4P 63A (100A)</text>
+              <text x="48" y="24" font-size="12" font-weight="600" fill="#475569">4P 63A (запас)</text>
               <text x="48" y="39" font-size="12" fill="#475569">I–0–II Транзит</text>
             </g>
 
@@ -854,7 +854,7 @@
             <g transform="translate(1266,454)">
               <rect id="houseBox" x="0" y="0" width="146" height="140" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.2"/>
               <text x="73" y="24" font-size="13" font-weight="800" fill="#4c1d95" text-anchor="middle">ЩР БУДИНКУ</text>
-              <text x="73" y="42" font-size="12" fill="#5b21b6" text-anchor="middle">3Ф · 5×16 мм² Cu</text>
+              <text x="73" y="42" font-size="12" fill="#5b21b6" text-anchor="middle">3Ф · 5×10 мм² Cu</text>
               <line x1="12" y1="52" x2="134" y2="52" stroke="#c4b5fd" stroke-width="1.2"/>
               <text id="svgHouseKw" x="73" y="76" font-size="15" font-weight="800" fill="#6d28d9" text-anchor="middle">8.0 кВт</text>
               <text id="svgHouseAmp" x="73" y="96" font-size="12.5" font-weight="600" fill="#4c1d95" text-anchor="middle">12.2 А / фаза</text>
@@ -873,10 +873,10 @@
             <text x="263" y="730" font-size="12" font-weight="600" fill="#0f172a">АКБ 48В (2×70 мм²)</text>
 
             <line x1="435" y1="726" x2="465" y2="726" stroke="#2563eb" stroke-width="3.5"/>
-            <text x="473" y="730" font-size="12" font-weight="600" fill="#0f172a">AC Мережа / Транзит (5×16 мм²)</text>
+            <text x="473" y="730" font-size="12" font-weight="600" fill="#0f172a">AC Мережа / Транзит (5×10 мм²)</text>
 
             <line x1="715" y1="726" x2="745" y2="726" stroke="#7c3aed" stroke-width="3.5"/>
-            <text x="753" y="730" font-size="12" font-weight="600" fill="#0f172a">AC LOAD / Будинок (5×16 мм²)</text>
+            <text x="753" y="730" font-size="12" font-weight="600" fill="#0f172a">AC LOAD / Будинок (5×10 мм²)</text>
 
             <line x1="990" y1="726" x2="1020" y2="726" stroke="#15803d" stroke-width="2.2" stroke-dasharray="7,3,2,3"/>
             <text x="1028" y="730" font-size="12" font-weight="600" fill="#15803d">PE / ГЗШ (1×10–16 мм²)</text>
@@ -890,7 +890,7 @@
             <!-- Row 3: Engineering Note + Company -->
             <line x1="42" y1="775" x2="1400" y2="775" stroke="#e2e8f0" stroke-width="1"/>
             <text x="42" y="795" font-size="12" fill="#475569">
-              * Примітка: при використанні повного байпасу 70 А (до 48 кВт) — замінити QF1/QF2/QF3 на 3P C80, QS-BP на 4P 100A, кабель AC на ВВГнг-LS 5×25 мм² Cu.
+              * Примітка: 5×10 мм² (C40) — для 20 кВт 3Ф + асиметрія 10 кВт/ф (43,5А). Для вводу 63А → C63 + 5×16 мм²; для байпасу 70А → C80 + 5×25 мм².
             </text>
             <text x="1402" y="795" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">
               ПП «ПРАВИЛЬНЕ ЕЛЕКТРОЖИВЛЕННЯ»
@@ -953,9 +953,9 @@
               <tr>
                 <td class="mono bold">QF1</td>
                 <td >Ввідний автомат мережі</td>
-                <td class="mono">3P C63, 10 кА</td>
-                <td class="mono">ВВГнг-LS 5×16 мм² Cu</td>
-                <td class="muted">Захист вводу (Iдоп=76А ≥ 63А) та байпасу 70А*</td>
+                <td class="mono">3P C40, 10 кА</td>
+                <td class="mono">ВВГнг-LS 5×10 мм² Cu</td>
+                <td class="muted">Ввід 20–26 кВт (Iдоп=46–57А ≥ 40А); для 63А → C63 + 5×16*</td>
               </tr>
               <tr>
                 <td class="mono bold">FV1</td>
@@ -967,29 +967,29 @@
               <tr>
                 <td class="mono bold">QF2</td>
                 <td >Вхідний автомат інвертора GRID</td>
-                <td class="mono">3P C63, 10 кА</td>
-                <td class="mono">ВВГнг-LS 5×16 мм² Cu</td>
-                <td class="muted">Відключення інвертора при сервісі; ΔU &lt; 0.4%</td>
+                <td class="mono">3P C40, 10 кА</td>
+                <td class="mono">ВВГнг-LS 5×10 мм² Cu</td>
+                <td class="muted">Номінал інвертора 30.4А (до 40А); ΔU ≈ 0.54% (15 м)</td>
               </tr>
               <tr>
                 <td class="mono bold">QF3</td>
                 <td >Вихідний автомат LOAD</td>
-                <td class="mono">3P C63, 10 кА</td>
-                <td class="mono">ВВГнг-LS 5×16 мм² Cu</td>
-                <td class="muted">Захист виходу LOAD та реле байпасу (70А)</td>
+                <td class="mono">3P C40, 10 кА</td>
+                <td class="mono">ВВГнг-LS 5×10 мм² Cu</td>
+                <td class="muted">20 кВт 3Ф + асиметрія до 10 кВт/фазу (43.5А); Iдоп=46–57А</td>
               </tr>
               <tr>
                 <td class="mono bold">QS-BP</td>
                 <td >Перемикач вводу «Транзит»</td>
-                <td class="mono">4P 63A (100A) I–0–II</td>
-                <td class="mono">ВВГнг-LS 5×16 мм² Cu</td>
+                <td class="mono">4P 63A I–0–II</td>
+                <td class="mono">ВВГнг-LS 5×10 мм² Cu</td>
                 <td class="muted">4 полюси (L1-L3 + N) для розриву N-GRID/N-LOAD</td>
               </tr>
               <tr>
                 <td class="mono bold">QFD1</td>
                 <td >Ввідне ПЗВ будинку</td>
                 <td class="mono">4P 63A 100mA S, Тип A</td>
-                <td class="mono">ВВГнг-LS 5×16 мм² Cu</td>
+                <td class="mono">ВВГнг-LS 5×10 мм² Cu</td>
                 <td class="muted">Селективне (S), тип A (по групах — 30mA Тип A)</td>
               </tr>
               <tr>
@@ -1069,7 +1069,7 @@
     function compute() {
       const MAX_INV_KW = 20.0;
       const MAX_BAT_KW = 17.9;
-      const MAX_PASSTHROUGH_KW = 41.5;
+      const MAX_PASSTHROUGH_KW = 26.3;
 
       const gridAtBus = state.gridPresent && state.brk.qf1;
       const gridAtInv = gridAtBus && state.brk.qf2;
