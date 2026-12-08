@@ -1376,5 +1376,46 @@
 
     render();
   </script>
+
+<!-- Auto-injected schematic availability timer -->
+<script>
+(function() {
+  const EXPIRES_ISO = "2026-12-15T18:35:49Z";
+  const TTL_DAYS = 7;
+  if (!EXPIRES_ISO) return;
+  const exp = new Date(EXPIRES_ISO);
+  const now = new Date();
+  const fmt = exp.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  // Add subtle validity badge to header if present
+  const actions = document.querySelector('.header-actions');
+  if (actions && !document.getElementById('ttlBadge')) {
+    const badge = document.createElement('span');
+    badge.id = 'ttlBadge';
+    badge.className = 'status-pill';
+    badge.title = 'Автоматичне видалення схеми після завершення терміну дії';
+    badge.textContent = '⏳ До ' + fmt;
+    actions.prepend(badge);
+  }
+
+  // Immediate client-side lockout once expired (even before daily GitHub Action runs)
+  if (now >= exp) {
+    document.body.innerHTML = `
+      <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+        <div style="max-width:520px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:28px;text-align:center;box-shadow:0 10px 25px rgba(15,23,42,0.06);">
+          <div style="font-size:40px;margin-bottom:10px;">⏳</div>
+          <h1 style="margin:0 0 10px;font-size:1.3rem;">Термін дії посилання завершився</h1>
+          <p style="margin:0 0 16px;font-size:0.95rem;color:#475569;line-height:1.5;">
+            Доступ до інтерактивної електричної схеми був активний протягом <strong>${TTL_DAYS} дн.</strong> (до <strong>${fmt}</strong>) і вже автоматично закритий.
+          </p>
+          <p style="margin:0;font-size:0.85rem;color:#64748b;">
+            Зверніться до інженера <strong>ПП «ПРАВИЛЬНЕ ЕЛЕКТРОЖИВЛЕННЯ»</strong> для отримання нового посилання.
+          </p>
+        </div>
+      </main>`;
+  }
+})();
+</script>
+
 </body>
 </html>

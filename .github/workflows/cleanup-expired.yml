@@ -1,0 +1,67 @@
+name: Cleanup Expired Schematics
+
+on:
+  schedule:
+    # Runs daily at 03:00 UTC (05:00/06:00 Kyiv time)
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove expired schematic folders
+        id: prune
+        run: |
+          python3 - <<'PY'
+          import json, shutil
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          now = datetime.now(timezone.utc)
+          schemes_dir = Path("schemes")
+          removed = []
+
+          if schemes_dir.exists():
+              for meta_file in sorted(schemes_dir.glob("*/meta.json")):
+                  folder = meta_file.parent
+                  try:
+                      meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                  except Exception as exc:
+                      print(f"Skipping unreadable {meta_file}: {exc}")
+                      continue
+
+                  expires_raw = meta.get("expires_at")
+                  if not expires_raw:
+                      # Permanent schematic (ttl_days == 0)
+                      continue
+
+                  expires_at = datetime.fromisoformat(expires_raw.replace("Z", "+00:00"))
+                  if now >= expires_at:
+                      print(f"EXPIRED ({expires_raw}): removing {folder}")
+                      shutil.rmtree(folder)
+                      removed.append(folder.name)
+                  else:
+                      days_left = (expires_at - now).total_seconds() / 86400.0
+                      print(f"ACTIVE ({days_left:.1f}d left): {folder}")
+
+          print(f"Total removed: {len(removed)}")
+          PY
+
+      - name: Commit and push cleanup changes
+        run: |
+          if [ -n "$(git status --porcelain schemes/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A schemes/
+            git commit -m "Auto-cleanup expired schematics ($(date -u +%Y-%m-%d))"
+            git push
+          else
+            echo "No expired schematics to remove."
+          fi
