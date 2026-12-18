@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГК «Плай» — Однолінійна схема Microgrid 35/10/0,4 кВ (Інтерактивна анімація)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "DejaVu Sans", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .cad-app {
+      --bg-page: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      /* High-contrast electrical colors tuned for white CAD background */
+      --c-grid: #16a34a;
+      --c-bess: #0284c7;
+      --c-pv: #d97706;
+      --c-diesel: #ea580c;
+      --c-dead: #94a3b8;
+      --c-trip: #dc2626;
+      --c-ems: #7c3aed;
+
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+
+    /* Header Bar */
+    .cad-header {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #0369a1;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .header-status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid var(--border-light);
+    }
+
+    .mode-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mode-banner[data-mode="ISLAND_BESS"] {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+    .mode-banner[data-mode="EMERGENCY_DIESEL"] {
+      background: #ffedd5;
+      border-color: #ea580c;
+      color: #7c2d12;
+    }
+    .mode-banner[data-mode="GRID_RESTORATION"] {
+      background: #ede9fe;
+      border-color: #7c3aed;
+      color: #4c1d95;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn-subtle {
+      background: #f8fafc;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-subtle:hover { background: #e2e8f0; border-color: var(--border-strong); }
+    .btn-subtle:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .panel-section-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .grid-switch-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .switch-label-text {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .scada-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 52px;
+      height: 28px;
+      border-radius: 999px;
+      background: #dc2626;
+      border: 2px solid #b91c1c;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: #16a34a;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .scada-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+    }
+
+    .scada-switch:checked {
+      background: #16a34a;
+      border-color: #15803d;
+    }
+
+    .scada-switch:checked::after {
+      transform: translateX(24px);
+    }
+
+    .scada-switch:focus-visible {
+      outline: 3px solid #d97706;
+      outline-offset: 3px;
+    }
+
+    .grid-action-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .grid-action-btn.is-online {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .grid-action-btn.is-online:hover { background: #fee2e2; }
+
+    .grid-action-btn.is-offline {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .grid-action-btn.is-offline:hover { background: #bbf7d0; }
+    .grid-action-btn:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .slider-label { color: var(--text-main); font-weight: 600; }
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: #0284c7;
+      height: 6px;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 3px solid #d97706;
+      outline-offset: 4px;
+    }
+
+    .slider-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Segmented Selector */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      background: #f8fafc;
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seg-btn:hover { background: #f1f5f9; color: var(--text-main); }
+    .seg-btn.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+    .seg-btn:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+
+    .btn-accent {
+      width: 100%;
+      background: #fff7ed;
+      border: 1.5px solid #ea580c;
+      color: #9a3412;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-accent:hover { background: #ffedd5; }
+    .btn-accent.active { background: #ea580c; color: #ffffff; }
+    .btn-accent:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .preset-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+    .preset-btn:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+
+    /* Schematic Drawing Sheet Card */
+    .schematic-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .schematic-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .legend-swatch.dashed {
+      height: 0;
+      border-top: 3px dashed #94a3b8;
+    }
+
+    .svg-viewport {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    svg#sld {
+      display: block;
+      width: 100%;
+      min-width: 900px;
+      height: auto;
+      user-select: none;
+      background: #ffffff;
+    }
+
+    /* CAD Power Conductors */
+    .wire {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease;
+    }
+
+    .busbar {
+      fill: none;
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      transition: stroke 0.25s ease;
+    }
+
+    .wire-dead {
+      stroke: #94a3b8;
+      stroke-width: 3;
+      stroke-dasharray: 7 5;
+    }
+
+    .wire-grid { stroke: #16a34a; }
+    .wire-bess { stroke: #0284c7; }
+    .wire-pv { stroke: #eab308; }
+    .wire-diesel { stroke: #ea580c; }
+
+    /* Inner animated energy pulses gliding inside colored conductors on white CAD sheet */
+    .flow-overlay {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 5 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .flow-overlay.active {
+      opacity: 0.96;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cad-app:not(.anim-paused) .flow-overlay.dir-fwd {
+        animation: flowForward 0.95s linear infinite;
+      }
+      .cad-app:not(.anim-paused) .flow-overlay.dir-rev {
+        animation: flowReverse 0.95s linear infinite;
+      }
+      .cad-app:not(.anim-paused) .ems-signal.pulse {
+        animation: emsSignal 1.2s linear infinite;
+      }
+      .cad-app:not(.anim-paused) .warn-blink {
+        animation: softWarn 1.6s ease-in-out infinite;
+      }
+    }
+
+    @keyframes flowForward {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes flowReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 20; }
+    }
+
+    @keyframes emsSignal {
+      from { stroke-dashoffset: 18; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes softWarn {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .ems-signal {
+      fill: none;
+      stroke: #7c3aed;
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+      opacity: 0.65;
+      transition: opacity 0.2s ease, stroke 0.2s ease;
+    }
+
+    .ems-signal.pulse {
+      stroke: #6d28d9;
+      stroke-width: 2.6;
+      opacity: 1;
+    }
+
+    .cad-app.hide-ems .ems-signal {
+      opacity: 0.08;
+    }
+
+    /* CAD Elements & Typography */
+    .cad-box {
+      fill: #ffffff;
+      stroke: #0f172a;
+      stroke-width: 1.8;
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+
+    .cad-box.active-grid { stroke: #15803d; fill: #ffffff; }
+    .cad-box.active-bess { stroke: #0369a1; fill: #ffffff; }
+    .cad-box.active-pv { stroke: #ca8a04; fill: #fffbeb; }
+    .cad-box.active-diesel { stroke: #c2410c; fill: #fff7ed; }
+    .cad-box.active-trip { stroke: #dc2626; fill: #fef2f2; }
+    .cad-box.active-dead { stroke: #94a3b8; fill: #f8fafc; }
+
+    .cad-sym-stroke { stroke: #0f172a; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .svg-title { fill: #0f172a; font-size: 13px; font-weight: 700; }
+    .svg-sub { fill: #475569; font-size: 12px; font-weight: 500; }
+    .svg-val {
+      fill: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .breaker-body {
+      fill: #ffffff;
+      stroke-width: 2.2;
+      transition: stroke 0.2s ease, fill 0.2s ease;
+    }
+    .breaker-closed { stroke: #16a34a; fill: #dcfce7; }
+    .breaker-bess { stroke: #0284c7; fill: #e0f2fe; }
+    .breaker-open { stroke: #64748b; fill: #ffffff; }
+    .breaker-trip { stroke: #dc2626; fill: #fee2e2; }
+    .breaker-diesel { stroke: #ea580c; fill: #ffedd5; }
+
+    .pill-bg { rx: 4; }
+    .pill-txt { font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+    .clickable-node { cursor: pointer; }
+    .clickable-node:hover .cad-box { stroke-width: 2.6; }
+
+    .inspector-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .inspector-bar strong { color: var(--text-main); }
+
+    .alert-strip {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .alert-strip.visible { display: block; }
+
+    /* Event Log Panel */
+    .log-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-list {
+      max-height: 185px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      line-height: 1.4;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .log-entry:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .log-time { color: #64748b; flex-shrink: 0; font-weight: 600; }
+    .log-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .tag-info { background: #e0f2fe; color: #0369a1; }
+    .tag-ok { background: #dcfce7; color: #15803d; }
+    .tag-warn { background: #fef9c3; color: #854d0e; }
+    .tag-trip { background: #fee2e2; color: #b91c1c; }
+    .tag-diesel { background: #ffedd5; color: #c2410c; }
+    .log-msg { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div id="app" class="cad-app">
+    <!-- Header -->
+    <header class="cad-header">
+      <div class="brand-block">
+        <span class="brand-eyebrow">ПП «ПРАВИЛЬНЕ ЕЛЕКТРОЖИВЛЕННЯ» · Однолінійна схема (IEC 60617 / ПУЕ-2017)</span>
+        <h1 class="brand-title">ГК «Плай» — Спрощена анімована схема 35/10/0,4 кВ (УЗЕ + СЕС + ДЕС)</h1>
+      </div>
+
+      <div class="header-status-group header-actions">
+        <div id="modeBanner" class="mode-banner" data-mode="GRID_TIED" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="modeBannerText">РЕЖИМ 1 · ШТАТНИЙ (Grid-Tied)</span>
+        </div>
+        <button id="toggleEmsBtn" type="button" class="btn-subtle" aria-pressed="true">
+          Зв'язок EMS: Показано
+        </button>
+        <button id="pauseAnimBtn" type="button" class="btn-subtle">
+          Пауза анімації
+        </button>
+      </div>
+    </header>
+
+    <!-- Live KPI Bar -->
+    <section class="kpi-strip" aria-label="Поточні параметри мікромережі">
+      <div class="kpi-card">
+        <span class="kpi-label">Шина КРПЗ 10 кВ</span>
+        <span id="kpiBus" class="kpi-value" style="color:#15803d;">10,0 кВ · 50,00 Гц</span>
+        <span id="kpiBusSub" class="kpi-sub">Джерело: ПС 35/10 кВ «Плав'я»</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Перетік мережі 35 кВ</span>
+        <span id="kpiGrid" class="kpi-value">+0,80 МВт</span>
+        <span id="kpiGridSub" class="kpi-sub">ТДН-6300/35 (завантаження 13%)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">УЗЕ (PCS 2,5 МВт / 5 МВт·год)</span>
+        <span id="kpiBess" class="kpi-value" style="color:#0369a1;">SoC 72% · +0,50 МВт</span>
+        <span id="kpiBessSub" class="kpi-sub">Grid-Following · Арбітраж</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">СЕС 0,4 кВ (макс. 3,0 МВт)</span>
+        <span id="kpiPv" class="kpi-value" style="color:#b45309;">1,50 МВт</span>
+        <span id="kpiPvSub" class="kpi-sub">Без обмежень (100% доступної)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Активне навантаження об'єкта</span>
+        <span id="kpiLoad" class="kpi-value">2,80 МВт</span>
+        <span id="kpiLoadSub" class="kpi-sub">КТП №4 «Водозабір»: УВІМК (0,90 МВт)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Резерв ДЕС (5 × 1000 кВА)</span>
+        <span id="kpiDiesel" class="kpi-value" style="color:#64748b;">0,00 МВт</span>
+        <span id="kpiDieselSub" class="kpi-sub">Очікування · АВР на вводі 10 кВ</span>
+      </div>
+    </section>
+
+    <!-- Workspace: Controls + White CAD Schematic -->
+    <main class="workspace-grid">
+      <aside class="control-panel" aria-label="Панель керування симуляцією">
+        <h2 class="panel-section-title">1. Головний тригер симуляції</h2>
+
+        <div class="grid-switch-box">
+          <label class="switch-row" for="gridSwitch">
+            <span class="switch-label-text">Мережа 35 кВ («Плав'я»)</span>
+            <input id="gridSwitch" class="scada-switch" type="checkbox" switch checked aria-label="Стан зовнішньої мережі 35 кВ" />
+          </label>
+          <button id="gridToggleBtn" type="button" class="grid-action-btn is-online">
+            ⚡ Імітувати АВАРІЮ мережі 35 кВ
+          </button>
+          <div id="restoreCountdownBox" style="display:none; font-size:12px; color:#5b21b6; font-weight:700; text-align:center;">
+            Стабілізація мережі: <span id="restoreSec">5</span> с (екв. 30 с)
+          </div>
+        </div>
+
+        <h2 class="panel-section-title">2. Параметри УЗЕ, СЕС та Навантаження</h2>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label class="slider-label" for="socSlider">Рівень заряду УЗЕ (SoC)</label>
+            <span id="socReadout" class="slider-val" style="color:#0369a1;">72% (3,60 МВт·год)</span>
+          </div>
+          <input id="socSlider" type="range" min="0" max="100" step="1" value="72" />
+          <div class="slider-hint">
+            <span>0%</span>
+            <span style="color:#c2410c; font-weight:600;">≤10% → Пуск ДЕС</span>
+            <span>100%</span>
+          </div>
+          <div style="margin-top:4px;">
+            <button id="fastDrainBtn" type="button" class="btn-accent" aria-pressed="false">
+              ⏩ Прискорити розряд
+            </button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label class="slider-label" for="pvSlider">Доступна генерація СЕС</label>
+            <span id="pvReadout" class="slider-val" style="color:#b45309;">1,50 МВт</span>
+          </div>
+          <input id="pvSlider" type="range" min="0" max="3.0" step="0.1" value="1.5" style="accent-color:#d97706;" />
+          <div class="slider-hint">
+            <span>0,0 МВт (ніч)</span>
+            <span>3,0 МВт (пік)</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label class="slider-label" for="loadSlider">Загальне навантаження об'єкта</label>
+            <span id="loadReadout" class="slider-val">2,80 МВт</span>
+          </div>
+          <input id="loadSlider" type="range" min="0.5" max="4.5" step="0.1" value="2.8" style="accent-color:#16a34a;" />
+          <div class="slider-hint">
+            <span>0,5 МВт</span>
+            <span>у т.ч. Водозабір ~0,9 МВт</span>
+            <span>4,5 МВт</span>
+          </div>
+        </div>
+
+        <h2 class="panel-section-title">3. Штатний режим УЗЕ (Режим 1)</h2>
+        <div class="segmented" role="group" aria-label="Режим роботи УЗЕ при наявності мережі">
+          <button type="button" class="seg-btn active" data-bess-mode="arbitrage">Арбітраж</button>
+          <button type="button" class="seg-btn" data-bess-mode="peak">Компенсація</button>
+          <button type="button" class="seg-btn" data-bess-mode="charge">Заряд</button>
+        </div>
+
+        <h2 class="panel-section-title">4. Швидкі тестові сценарії</h2>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="normal">☀️ Штатний день</button>
+          <button type="button" class="preset-btn" data-preset="island_sun">🏝️ Острів + СЕС 3 МВт</button>
+          <button type="button" class="preset-btn" data-preset="winter_peak">❄️ Зимовий пік 3,3 МВт</button>
+          <button type="button" class="preset-btn" data-preset="low_soc_diesel">🛢️ Аварія → ДЕС (14%)</button>
+        </div>
+      </aside>
+
+      <!-- White CAD Schematic Sheet -->
+      <section class="schematic-card" aria-label="Однолінійна електрична схема на білому фоні">
+        <div class="schematic-toolbar">
+          <div class="legend-list">
+            <span class="legend-item"><span class="legend-swatch" style="background:#16a34a;"></span>Мережа 35 кВ</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Острів УЗЕ</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#eab308;"></span>СЕС 0,4 кВ</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ea580c;"></span>ДЕС 0,4 кВ</span>
+            <span class="legend-item"><span class="legend-swatch dashed"></span>Знеструмлено / Interlock</span>
+            <span class="legend-item"><span class="legend-swatch dashed" style="border-color:#7c3aed;"></span>Зв'язок EMS</span>
+          </div>
+          <span style="font-size:12px; color:#64748b;">Натисніть елемент схеми для перегляду паспорта</span>
+        </div>
+
+        <div id="overloadAlert" class="alert-strip" role="alert">
+          ⚠️ Перевантаження PCS УЗЕ в острівному режимі (&gt; 2,50 МВт)! Потрібен 2-й ступінь скидання навантаження (ТП №7 / снігові гармати) або запуск ДЕС.
+        </div>
+
+        <div class="svg-viewport">
+          <svg id="sld" viewBox="0 0 1240 740" role="img" aria-label="Однолінійна електрична схема ГК Плай 35/10/0,4 кВ на білому фоні">
+            <defs>
+              <!-- Light architectural / CAD engineering millimeter grid -->
+              <pattern id="cadGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#f1f5f9" stroke-width="1" />
+              </pattern>
+            </defs>
+
+            <!-- Pure White CAD Drawing Sheet + Engineering Frame -->
+            <rect x="0" y="0" width="1240" height="740" fill="#ffffff" />
+            <rect x="12" y="12" width="1216" height="716" fill="url(#cadGrid)" stroke="#0f172a" stroke-width="1.8" />
+            <rect x="16" y="16" width="1208" height="708" fill="none" stroke="#cbd5e1" stroke-width="0.8" />
+
+            <!-- ==================== EMS TELEMETRY DASHED SIGNAL LINES ==================== -->
+            <g id="emsSignals">
+              <!-- EMS -> Cell 7 (Grid Incomer) -->
+              <path id="sigCell7" class="ems-signal" d="M 336 86 L 460 86 L 460 180 L 520 180" />
+              <!-- Left & Bottom EMS Telemetry Trunk -->
+              <path class="ems-signal" d="M 42 164 L 42 686 L 1126 686" />
+              <!-- EMS -> Cell 3 & PCS (BESS) -->
+              <path id="sigCell3" class="ems-signal" d="M 42 268 L 78 268" />
+              <path id="sigBess" class="ems-signal" d="M 42 438 L 146 438" />
+              <!-- EMS -> KTP 4 Controllable Breaker via clean x=686 corridor -->
+              <path id="sigKtp4" class="ems-signal" d="M 42 686 L 686 686 L 686 368 L 672 368" />
+              <!-- EMS -> PV Inverter (Curtailment / Interlock) -->
+              <path id="sigPv" class="ems-signal" d="M 42 686 L 962 686 L 962 646" />
+              <!-- EMS -> AVR / Diesel -->
+              <path id="sigDiesel" class="ems-signal" d="M 962 686 L 1126 686 L 1126 646" />
+              <text x="52" y="707" class="svg-sub" style="fill:#6d28d9; font-weight:600;">Шина керування EMS (SCADA / Modbus TCP / IEC 61850 / Сухі контакти TRIP &amp; Interlock)</text>
+            </g>
+
+            <!-- ==================== EMS CONTROLLER BLOCK (TOP LEFT) ==================== -->
+            <g class="clickable-node" data-info="ems">
+              <rect id="boxEms" class="cad-box" x="28" y="28" width="308" height="136" style="stroke:#7c3aed; stroke-width:2; fill:#faf5ff;" />
+              <rect x="40" y="38" width="90" height="20" rx="3" fill="#7c3aed" />
+              <text x="85" y="48" class="pill-txt" fill="#ffffff">EMS / SCADA</text>
+              <text x="138" y="52" class="svg-title">Microgrid Controller</text>
+              <text id="emsModeLine" x="40" y="78" class="svg-val" style="fill:#15803d;">Стан: РЕЖИМ 1 — ШТАТНИЙ</text>
+              <text id="emsCmdLine" x="40" y="100" class="svg-sub">Команда: Балансування · Арбітраж</text>
+              <text id="emsRuleLine" x="40" y="120" class="svg-sub">Захисти: Anti-islanding · Load Shed · Interlock</text>
+              <text id="emsBusLine" x="40" y="146" class="svg-val">Шина 10 кВ: 10,0 кВ · 50,00 Гц</text>
+            </g>
+
+            <!-- ==================== LEVEL 1: EXTERNAL 35 kV GRID ==================== -->
+            <g class="clickable-node" data-info="grid35">
+              <rect id="boxGrid35" class="cad-box active-grid" x="484" y="26" width="272" height="54" />
+              <circle id="iconGridCircle" cx="508" cy="53" r="13" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+              <path id="iconGridWave" d="M 501 53 Q 504.5 45 508 53 T 515 53" fill="none" stroke="#16a34a" stroke-width="2" />
+              <text x="530" y="47" class="svg-title">ПС 35/10 кВ №49 «Плав'я»</text>
+              <text id="txtGridLineMeta" x="530" y="66" class="svg-sub">КЛ-35 кВ · АПвЕогаПу 3×120 · 2,1 км</text>
+            </g>
+
+            <!-- Line 35 kV -> TDN-6300 -->
+            <path id="wGridTop" class="wire wire-grid" d="M 620 80 L 620 102" />
+            <path id="fGridTop" class="flow-overlay active dir-fwd" d="M 620 80 L 620 102" />
+
+            <!-- Power Transformer TDN-6300/35 (IEC 60617 Yн/Д-11) -->
+            <g class="clickable-node" data-info="tdn6300">
+              <circle id="trMainTop" cx="620" cy="117" r="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+              <circle id="trMainBot" cx="620" cy="135" r="15" fill="none" stroke="#0f172a" stroke-width="2.2" />
+              <!-- Winding symbols Y / Delta -->
+              <path d="M 616 111 L 620 116 L 624 111 M 620 116 L 620 121" fill="none" stroke="#0f172a" stroke-width="1.5" />
+              <path d="M 620 132 L 615 141 L 625 141 Z" fill="none" stroke="#0f172a" stroke-width="1.4" />
+              <text x="644" y="120" class="svg-title">ТДН-6300/35 (6,3 МВА)</text>
+              <text x="644" y="138" class="svg-sub">Yн/Д-11 · 36,5 / 10,5 кВ</text>
+              <rect id="pillGridPwrBg" class="pill-bg" x="492" y="114" width="104" height="24" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2" />
+              <text id="txtGridPwr" class="pill-txt" x="544" y="126" fill="#14532d">+0,80 МВт ↓</text>
+            </g>
+
+            <!-- Line TDN -> Cell 7 -> 10 kV Bus -->
+            <path id="wCell7In" class="wire wire-grid" d="M 620 150 L 620 166" />
+            <path id="fCell7In" class="flow-overlay active dir-fwd" d="M 620 150 L 620 166" />
+            <path id="wCell7Out" class="wire wire-grid" d="M 620 194 L 620 226" />
+            <path id="fCell7Out" class="flow-overlay active dir-fwd" d="M 620 194 L 620 226" />
+
+            <!-- Cell 7 Vacuum Circuit Breaker -->
+            <g class="clickable-node" data-info="cell7">
+              <rect id="brkCell7" class="breaker-body breaker-closed" x="606" y="166" width="28" height="28" />
+              <line id="brkCell7Bar" x1="620" y1="170" x2="620" y2="190" stroke="#15803d" stroke-width="3" />
+              <text x="644" y="179" class="svg-title">Комірка №7 (Ввід 10 кВ)</text>
+              <text x="644" y="196" class="svg-sub">Easypact EXE 12/1250/25</text>
+              <rect id="badgeCell7Bg" class="pill-bg" x="520" y="169" width="76" height="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeCell7Txt" class="pill-txt" x="558" y="180" fill="#14532d">УВІМК</text>
+            </g>
+
+            <!-- ==================== CELLS 8-9: TVP & TN-10 kV (TOP RIGHT) ==================== -->
+            <g class="clickable-node" data-info="cells89">
+              <path id="wBusSense" class="wire wire-grid" d="M 1054 226 L 1054 142" />
+              <rect id="boxSense" class="cad-box active-grid" x="904" y="28" width="302" height="114" />
+              <text x="920" y="52" class="svg-title">КРПЗ 10 кВ · Комірки №8, №9</text>
+              <text x="920" y="72" class="svg-sub">ТВП ТМГ-16/10 (16 кВА) · ТН-10 кВ</text>
+              <text x="920" y="92" class="svg-sub">Вимірювання U/f, контроль синхронізації</text>
+              <rect id="senseStatusBg" class="pill-bg" x="920" y="104" width="270" height="24" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="senseStatusTxt" class="pill-txt" x="1055" y="116" fill="#14532d">U = 10,0 кВ · f = 50,00 Гц · НОРМА</text>
+            </g>
+
+            <!-- ==================== LEVEL 2: 10 kV MAIN BUSBAR ==================== -->
+            <path id="bus10kV" class="busbar wire-grid" d="M 100 226 L 1140 226" />
+            <text x="102" y="213" class="svg-title">ЗБІРНІ ШИНИ КРПЗ 10 кВ (1000 А)</text>
+
+            <!-- ==================== BRANCH 1: CELL 3 — BESS (УЗЕ, EXACT SYMBOL) ==================== -->
+            <path id="wCell3Top" class="wire wire-bess" d="M 194 226 L 194 254" />
+            <path id="fCell3Top" class="flow-overlay active dir-rev" d="M 194 226 L 194 254" />
+
+            <path id="wCell3Mid" class="wire wire-bess" d="M 194 282 L 194 312" />
+            <path id="fCell3Mid" class="flow-overlay active dir-rev" d="M 194 282 L 194 312" />
+
+            <path id="wCell3Low" class="wire wire-bess" d="M 194 356 L 194 378" />
+            <path id="fCell3Low" class="flow-overlay active dir-rev" d="M 194 356 L 194 378" />
+
+            <path id="wBessDc" class="wire wire-bess" d="M 194 504 L 194 522" />
+            <path id="fBessDc" class="flow-overlay active dir-rev" d="M 194 504 L 194 522" />
+
+            <!-- Cell 3 Breaker -->
+            <g class="clickable-node" data-info="cell3">
+              <rect id="brkCell3" class="breaker-body breaker-bess" x="180" y="254" width="28" height="28" />
+              <line id="brkCell3Bar" x1="194" y1="258" x2="194" y2="278" stroke="#0369a1" stroke-width="3" />
+              <text x="216" y="266" class="svg-title">Комірка №3 (УЗЕ)</text>
+              <text x="216" y="283" class="svg-sub">Easypact 1250А · ТС 150/5</text>
+              <rect id="badgeCell3Bg" class="pill-bg" x="78" y="257" width="94" height="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="1" />
+              <text id="badgeCell3Txt" class="pill-txt" x="125" y="268" fill="#0c4a6e">УВІМК</text>
+            </g>
+
+            <!-- Step-up Transformer 3.15 MVA -->
+            <g class="clickable-node" data-info="trBess">
+              <circle id="trBessTop" cx="194" cy="326" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+              <circle id="trBessBot" cx="194" cy="342" r="14" fill="none" stroke="#0f172a" stroke-width="2.2" />
+              <text x="216" y="330" class="svg-title">Тр-р 3,15 МВА</text>
+              <text x="216" y="347" class="svg-sub">10,5 / 0,69 кВ (УЗЕ)</text>
+            </g>
+
+            <!-- EXACT USER SYMBOL FOR УЗЕ — BOX 1: Power Conversion System (Inverter / PCS) -->
+            <g class="clickable-node" data-info="pcs">
+              <rect id="boxPcs" class="cad-box active-bess" x="146" y="378" width="96" height="126" />
+              <!-- Top internal lead & AC breaker arc symbol -->
+              <line x1="194" y1="378" x2="194" y2="391" class="cad-sym-stroke" />
+              <circle cx="194" cy="393" r="2.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+              <circle cx="194" cy="409" r="2.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+              <path id="pcsAcArc" d="M 196.5 393 A 9 9 0 0 1 196.5 409" fill="none" stroke="#0f172a" stroke-width="2" />
+              <line x1="194" y1="411.5" x2="194" y2="418" class="cad-sym-stroke" />
+
+              <!-- Inverter Square: 3~ (top-left) / diagonal / DC ⎓ (bottom-right) -->
+              <rect id="pcsInvSquare" x="164" y="418" width="60" height="46" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+              <line x1="164" y1="464" x2="224" y2="418" stroke="#0f172a" stroke-width="1.8" />
+              <text x="171" y="437" style="fill:#0f172a; font-size:14px; font-weight:700;">3~</text>
+              <!-- DC Symbol (solid over 3 dashes) -->
+              <line x1="196" y1="449" x2="216" y2="449" stroke="#0f172a" stroke-width="2" />
+              <line x1="196" y1="455" x2="201" y2="455" stroke="#0f172a" stroke-width="2" />
+              <line x1="203.5" y1="455" x2="208.5" y2="455" stroke="#0f172a" stroke-width="2" />
+              <line x1="211" y1="455" x2="216" y2="455" stroke="#0f172a" stroke-width="2" />
+
+              <!-- Bottom internal lead & DC breaker arc symbol -->
+              <line x1="194" y1="464" x2="194" y2="473" class="cad-sym-stroke" />
+              <circle cx="194" cy="475" r="2.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+              <circle cx="194" cy="491" r="2.6" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+              <path id="pcsDcArc" d="M 196.5 475 A 9 9 0 0 1 196.5 491" fill="none" stroke="#0f172a" stroke-width="2" />
+              <line x1="194" y1="493.5" x2="194" y2="504" class="cad-sym-stroke" />
+
+              <!-- PCS Labels & Live Status (Right of enclosure) -->
+              <text x="252" y="396" class="svg-title">PCS 2,5 МВт</text>
+              <text x="252" y="413" class="svg-sub">Інвертор УЗЕ</text>
+              <rect id="badgePcsBg" class="pill-bg" x="252" y="423" width="124" height="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="1" />
+              <text id="badgePcsTxt" class="pill-txt" x="314" y="434" fill="#0c4a6e">GRID-FOLLOWING</text>
+              <text id="txtPcsPwr" x="252" y="466" class="svg-val" style="fill:#0369a1;">+0,50 МВт ↑</text>
+              <text id="txtPcsDirSub" x="252" y="484" class="svg-sub">Розряд у шину</text>
+            </g>
+
+            <!-- EXACT USER SYMBOL FOR УЗЕ — BOX 2: Power Module (Battery Stack) -->
+            <g class="clickable-node" data-info="battery">
+              <rect id="boxBattery" class="cad-box active-bess" x="146" y="522" width="96" height="122" />
+              <!-- Lead into battery stack -->
+              <line x1="194" y1="522" x2="194" y2="544" class="cad-sym-stroke" />
+              <!-- Multi-cell Battery Stack (5 alternating long thin / short thick plates) -->
+              <line x1="174" y1="544" x2="214" y2="544" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="184" y1="550" x2="204" y2="550" stroke="#0f172a" stroke-width="3.2" />
+              <line x1="174" y1="557" x2="214" y2="557" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="184" y1="563" x2="204" y2="563" stroke="#0f172a" stroke-width="3.2" />
+              <line x1="174" y1="570" x2="214" y2="570" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="184" y1="576" x2="204" y2="576" stroke="#0f172a" stroke-width="3.2" />
+              <line x1="174" y1="583" x2="214" y2="583" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="184" y1="589" x2="204" y2="589" stroke="#0f172a" stroke-width="3.2" />
+              <line x1="174" y1="596" x2="214" y2="596" stroke="#0f172a" stroke-width="1.8" />
+              <line x1="184" y1="602" x2="204" y2="602" stroke="#0f172a" stroke-width="3.2" />
+              <!-- Ground / reference hollow triangle matching reference symbol -->
+              <line x1="194" y1="603" x2="194" y2="617" class="cad-sym-stroke" />
+              <polygon points="186,617 202,617 194,631" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+
+              <!-- Battery Live Telemetry (Right of enclosure) -->
+              <text x="252" y="542" class="svg-title">АКБ 5,0 МВт·год</text>
+              <text id="txtBattEnergy" x="252" y="560" class="svg-sub">3,60 МВт·год (LFP)</text>
+              <!-- Compact SoC Progress Bar -->
+              <rect x="252" y="570" width="120" height="22" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4" />
+              <rect x="372" y="576" width="5" height="10" rx="1" fill="#64748b" />
+              <rect id="battFillBar" x="254" y="572" width="84" height="18" rx="2" fill="#0284c7" />
+              <text id="txtBattSoc" x="312" y="581" class="pill-txt" fill="#0f172a">SoC 72%</text>
+              <text id="txtBattState" x="252" y="612" class="svg-sub">Поріг ДЕС: ≤10%</text>
+            </g>
+
+            <!-- ==================== BRANCH 2: CELL 1 — KTP 3 & KTP 4 ==================== -->
+            <path id="wCell1Top" class="wire wire-grid" d="M 526 226 L 526 254" />
+            <path id="fCell1Top" class="flow-overlay active dir-fwd" d="M 526 226 L 526 254" />
+            <path id="wCell1Trunk" class="wire wire-grid" d="M 526 282 L 526 318" />
+            <path id="fCell1Trunk" class="flow-overlay active dir-fwd" d="M 526 282 L 526 318" />
+
+            <!-- Cell 1 Breaker -->
+            <g class="clickable-node" data-info="cell1">
+              <rect id="brkCell1" class="breaker-body breaker-closed" x="512" y="254" width="28" height="28" />
+              <line id="brkCell1Bar" x1="526" y1="258" x2="526" y2="278" stroke="#15803d" stroke-width="3" />
+              <text x="548" y="266" class="svg-title">Комірка №1</text>
+              <text x="548" y="283" class="svg-sub">КТП №3 + КТП №4</text>
+              <rect id="badgeCell1Bg" class="pill-bg" x="438" y="257" width="66" height="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeCell1Txt" class="pill-txt" x="471" y="268" fill="#14532d">УВІМК</text>
+            </g>
+
+            <!-- Sub-branch LEFT: KTP 3 "Cheburechna" (250 kVA) -->
+            <path id="wKtp3" class="wire wire-grid" d="M 526 318 L 452 318 L 452 386" />
+            <path id="fKtp3" class="flow-overlay active dir-fwd" d="M 526 318 L 452 318 L 452 386" />
+            <path id="wKtp3Low" class="wire wire-grid" d="M 452 430 L 452 478" />
+
+            <g class="clickable-node" data-info="ktp3">
+              <circle id="trKtp3Top" cx="452" cy="400" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+              <circle id="trKtp3Bot" cx="452" cy="415" r="13" fill="none" stroke="#0f172a" stroke-width="2" />
+              <rect id="boxKtp3" class="cad-box active-grid" x="394" y="478" width="116" height="122" />
+              <text x="452" y="500" class="svg-title" text-anchor="middle">КТП №3</text>
+              <text x="452" y="518" class="svg-sub" text-anchor="middle">«Чебуречна»</text>
+              <text x="452" y="536" class="svg-sub" text-anchor="middle">250 кВА</text>
+              <text id="txtKtp3Pwr" x="452" y="560" class="svg-val" text-anchor="middle">0,12 МВт</text>
+              <rect id="badgeKtp3Bg" class="pill-bg" x="406" y="570" width="92" height="20" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeKtp3Txt" class="pill-txt" x="452" y="580" fill="#14532d">В РОБОТІ</text>
+            </g>
+
+            <!-- Sub-branch RIGHT: KTP 4 "Vodozabir" (1000 kVA + Controllable Breaker) -->
+            <path id="wKtp4Top" class="wire wire-grid" d="M 526 318 L 600 318 L 600 348" />
+            <path id="fKtp4Top" class="flow-overlay active dir-fwd" d="M 526 318 L 600 318 L 600 348" />
+            <path id="wKtp4Bot" class="wire wire-grid" d="M 600 376 L 600 402" />
+            <path id="fKtp4Bot" class="flow-overlay active dir-fwd" d="M 600 376 L 600 402" />
+            <path id="wKtp4Low" class="wire wire-grid" d="M 600 446 L 600 478" />
+
+            <!-- Controllable Breaker KTP 4 (Motor-drive + Shunt Trip) -->
+            <g class="clickable-node" data-info="ktp4Breaker">
+              <rect id="brkKtp4" class="breaker-body breaker-closed" x="586" y="348" width="28" height="28" />
+              <line id="brkKtp4Bar" x1="600" y1="352" x2="600" y2="372" stroke="#15803d" stroke-width="3" />
+              <text x="619" y="357" class="svg-sub" style="fill:#6d28d9; font-weight:700;">АВ (М+НР)</text>
+              <rect id="badgeKtp4BrkBg" class="pill-bg" x="619" y="362" width="54" height="19" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeKtp4BrkTxt" class="pill-txt" x="646" y="371" fill="#14532d">УВІМК</text>
+            </g>
+
+            <g class="clickable-node" data-info="ktp4">
+              <circle id="trKtp4Top" cx="600" cy="416" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+              <circle id="trKtp4Bot" cx="600" cy="431" r="13" fill="none" stroke="#0f172a" stroke-width="2" />
+              <rect id="boxKtp4" class="cad-box active-grid" x="530" y="478" width="142" height="122" />
+              <text x="601" y="500" class="svg-title" text-anchor="middle">КТП №4</text>
+              <text x="601" y="518" class="svg-sub" text-anchor="middle">«Водозабір»</text>
+              <text x="601" y="536" class="svg-sub" text-anchor="middle">1000 кВА · Load Shed</text>
+              <text id="txtKtp4Pwr" x="601" y="560" class="svg-val" text-anchor="middle">0,90 МВт</text>
+              <rect id="badgeKtp4Bg" class="pill-bg" x="543" y="570" width="116" height="20" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeKtp4Txt" class="pill-txt" x="601" y="580" fill="#14532d">В РОБОТІ</text>
+            </g>
+
+            <!-- ==================== BRANCH 3: CELLS 2, 4, 5, 6 -> 0.4 kV BUS ==================== -->
+            <path id="wMainTop" class="wire wire-grid" d="M 848 226 L 848 254" />
+            <path id="fMainTop" class="flow-overlay active dir-fwd" d="M 848 226 L 848 254" />
+            <path id="wMainMid" class="wire wire-grid" d="M 848 282 L 848 312" />
+            <path id="fMainMid" class="flow-overlay active dir-fwd" d="M 848 282 L 848 312" />
+            <path id="wMainLow" class="wire wire-grid" d="M 848 356 L 848 378" />
+            <path id="fMainLow" class="flow-overlay active dir-fwd" d="M 848 356 L 848 378" />
+            <path id="wMainBusIn" class="wire wire-grid" d="M 848 402 L 848 430" />
+            <path id="fMainBusIn" class="flow-overlay active dir-fwd" d="M 848 402 L 848 430" />
+
+            <!-- Cells 2,4,5,6 Grouped Breakers -->
+            <g class="clickable-node" data-info="cells2456">
+              <rect id="brkMain" class="breaker-body breaker-closed" x="834" y="254" width="28" height="28" />
+              <line id="brkMainBar" x1="848" y1="258" x2="848" y2="278" stroke="#15803d" stroke-width="3" />
+              <text x="870" y="266" class="svg-title">Комірки №2, 4, 5, 6</text>
+              <text x="870" y="283" class="svg-sub">КТП №1, №2 · ТП №5, 6, 7, 8, 10</text>
+              <rect id="pillMainPwrBg" class="pill-bg" x="722" y="257" width="102" height="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="txtMain10Pwr" class="pill-txt" x="773" y="268" fill="#14532d">0,28 МВт ↓</text>
+            </g>
+
+            <!-- Grouped 10/0.4 kV Transformers -->
+            <g class="clickable-node" data-info="trMainGroup">
+              <circle id="trGrpTop" cx="848" cy="326" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+              <circle id="trGrpBot" cx="848" cy="342" r="14" fill="none" stroke="#0f172a" stroke-width="2.2" />
+              <text x="870" y="330" class="svg-title">Трансформатори 10/0,4 кВ</text>
+              <text x="870" y="347" class="svg-sub">4×630 кВА + 7×1250 кВА</text>
+            </g>
+
+            <!-- AVR Main Input Switch QN -->
+            <g class="clickable-node" data-info="avrMain">
+              <rect id="brkAvrMain" class="breaker-body breaker-closed" x="836" y="378" width="24" height="24" />
+              <line id="brkAvrMainBar" x1="848" y1="382" x2="848" y2="398" stroke="#15803d" stroke-width="2.6" />
+              <text x="868" y="394" class="svg-sub">АВР Ввід 1 (QN · 10/0,4 кВ)</text>
+            </g>
+
+            <!-- ==================== LEVEL 3: 0.4 kV DISTRIBUTION BUSBAR ==================== -->
+            <path id="bus04kV" class="busbar wire-grid" d="M 716 430 L 1190 430" />
+            <text x="1034" y="418" class="svg-title">ШИНИ 0,4 кВ ТП</text>
+
+            <!-- 0.4 kV SUB-BRANCH 1: MAIN LOADS -->
+            <path id="wLoad04" class="wire wire-grid" d="M 786 430 L 786 492" />
+            <path id="fLoad04" class="flow-overlay active dir-fwd" d="M 786 430 L 786 492" />
+
+            <g class="clickable-node" data-info="mainLoads">
+              <rect id="boxMainLoads" class="cad-box active-grid" x="708" y="492" width="156" height="142" />
+              <text x="786" y="516" class="svg-title" text-anchor="middle">Основні споживачі</text>
+              <text x="786" y="535" class="svg-sub" text-anchor="middle">КТП №1–2 · ТП №5–10</text>
+              <text x="786" y="553" class="svg-sub" text-anchor="middle">Готелі · Витяги · Котеджі</text>
+              <text id="txtMainLoadPwr" x="786" y="584" class="svg-val" text-anchor="middle">1,78 МВт</text>
+              <rect id="badgeLoadBg" class="pill-bg" x="722" y="598" width="128" height="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1" />
+              <text id="badgeLoadTxt" class="pill-txt" x="786" y="609" fill="#14532d">ВІД МЕРЕЖІ/СЕС</text>
+            </g>
+
+            <!-- 0.4 kV SUB-BRANCH 2: SOLAR PV 3 MW (EXACT USER INVERTER SYMBOL) -->
+            <path id="wPvTop" class="wire wire-pv" d="M 962 430 L 962 456" />
+            <path id="fPvTop" class="flow-overlay active dir-rev" d="M 962 430 L 962 456" />
+            <path id="wPvBot" class="wire wire-pv" d="M 962 480 L 962 500" />
+            <path id="fPvBot" class="flow-overlay active dir-rev" d="M 962 480 L 962 500" />
+            <path id="wPvArray" class="wire wire-pv" d="M 962 550 L 962 568" />
+            <path id="fPvArray" class="flow-overlay active dir-rev" d="M 962 550 L 962 568" />
+
+            <g class="clickable-node" data-info="pv">
+              <!-- PV Breaker / Interlock Switch -->
+              <rect id="brkPv" class="breaker-body" x="950" y="456" width="24" height="24" style="stroke:#ca8a04; fill:#fef9c3;" />
+              <line id="brkPvBar" x1="962" y1="460" x2="962" y2="476" stroke="#854d0e" stroke-width="2.6" />
+
+              <!-- EXACT USER SYMBOL FOR GRID-TIED INVERTER (DC top-left ⎓ / AC bottom-right ~) -->
+              <rect id="pvInvBox" x="930" y="500" width="64" height="50" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+              <line x1="930" y1="550" x2="994" y2="500" stroke="#0f172a" stroke-width="2" />
+              <!-- Top-left DC symbol (solid line over 3 dashes) -->
+              <line x1="938" y1="513" x2="960" y2="513" stroke="#0f172a" stroke-width="2" />
+              <line x1="938" y1="519" x2="944" y2="519" stroke="#0f172a" stroke-width="2" />
+              <line x1="946" y1="519" x2="952" y2="519" stroke="#0f172a" stroke-width="2" />
+              <line x1="954" y1="519" x2="960" y2="519" stroke="#0f172a" stroke-width="2" />
+              <!-- Bottom-right AC sine wave ~ -->
+              <path d="M 965 538 Q 970 529 975 538 T 985 538" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" />
+              <text x="1001" y="528" style="fill:#0f172a; font-size:13px; font-weight:700;">INV</text>
+
+              <!-- PV Array & Live Telemetry Card -->
+              <rect id="boxPv" class="cad-box active-pv" x="888" y="568" width="148" height="78" />
+              <text x="962" y="587" class="svg-title" text-anchor="middle">СЕС 3,0 МВт (0,4 кВ)</text>
+              <text id="txtPvPwr" x="962" y="608" class="svg-val" style="fill:#b45309;" text-anchor="middle">1,50 МВт ↑</text>
+              <rect id="badgePvBg" class="pill-bg" x="900" y="618" width="124" height="20" fill="#fef9c3" stroke="#ca8a04" stroke-width="1" />
+              <text id="badgePvTxt" class="pill-txt" x="962" y="628" fill="#854d0e">ГЕНЕРАЦІЯ</text>
+            </g>
+
+            <!-- 0.4 kV SUB-BRANCH 3: AVR (QR) + DIESEL 5 x 1000 kVA -->
+            <path id="wDieselTop" class="wire wire-dead" d="M 1126 430 L 1126 456" />
+            <path id="fDieselTop" class="flow-overlay dir-rev" d="M 1126 430 L 1126 456" />
+            <path id="wDieselBot" class="wire wire-dead" d="M 1126 480 L 1126 502" />
+            <path id="fDieselBot" class="flow-overlay dir-rev" d="M 1126 480 L 1126 502" />
+            <path id="wDieselGen" class="wire wire-dead" d="M 1126 548 L 1126 568" />
+            <path id="fDieselGen" class="flow-overlay dir-rev" d="M 1126 548 L 1126 568" />
+
+            <g class="clickable-node" data-info="diesel">
+              <!-- AVR Reserve Switch QR -->
+              <rect id="brkDiesel" class="breaker-body breaker-open" x="1114" y="456" width="24" height="24" />
+              <line id="brkDieselBar" x1="1126" y1="460" x2="1134" y2="475" stroke="#64748b" stroke-width="2.6" />
+              <text x="1106" y="472" class="svg-sub" text-anchor="end">АВР (QR)</text>
+
+              <!-- Classic CAD Generator Circle (~) matching original Plai PDF -->
+              <circle id="genDieselCircle" cx="1126" cy="525" r="22" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+              <text x="1126" y="520" style="fill:#0f172a; font-size:12px; font-weight:800;" text-anchor="middle">G</text>
+              <path d="M 1116 532 Q 1121 524 1126 532 T 1136 532" fill="none" stroke="#0f172a" stroke-width="2" />
+
+              <rect id="boxDiesel" class="cad-box active-dead" x="1052" y="568" width="148" height="78" />
+              <text x="1126" y="587" class="svg-title" text-anchor="middle">ДЕС 5 × 1000 кВА</text>
+              <text id="txtDieselPwr" x="1126" y="608" class="svg-val" style="fill:#64748b;" text-anchor="middle">0,00 МВт</text>
+              <rect id="badgeDieselBg" class="pill-bg" x="1064" y="618" width="124" height="20" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" />
+              <text id="badgeDieselTxt" class="pill-txt" x="1126" y="628" fill="#475569">ОЧІКУВАННЯ</text>
+            </g>
+
+            <!-- Bottom-Right CAD Title Stamp -->
+            <rect x="860" y="694" width="360" height="26" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2" />
+            <text x="1040" y="711" style="fill:#0f172a; font-size:12px; font-weight:700;" text-anchor="middle">ПП «ПРАВИЛЬНЕ ЕЛЕКТРОЖИВЛЕННЯ» · ГК «Плай» · SLD</text>
+          </svg>
+        </div>
+
+        <div id="inspectorBar" class="inspector-bar">
+          <span><strong>Інспектор елемента:</strong> Оберіть будь-який вузол на схемі, щоб переглянути його паспортні дані з проєкту та вимоги ПУЕ-2017.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Event Log -->
+    <section class="log-panel" aria-label="Журнал подій EMS">
+      <div class="log-header">
+        <h2 class="panel-section-title" style="border:none; padding:0;">Журнал подій та команд EMS (Event Log)</h2>
+        <button id="clearLogBtn" type="button" class="btn-subtle">Очистити журнал</button>
+      </div>
+      <div id="eventLog" class="log-list" role="log" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const NODE_INFO = {
+        grid35: 'ПС 35/10 кВ №49 «Плав\'я» → КЛ-35 кВ АПвЕогаПу-35 3×120/35 (L = 2100 м), вимикач OVB-VBF 40.12.25 (1250 А, 25 кА), облік MT880-T1.',
+        tdn6300: 'Силовий трансформатор ТДН-6300/35: Sном = 6,3 МВА, Yн/Д-11, Uвн = 36,5±4×2,5% кВ, Uнн = 10,5 кВ, ОПНп-35 та ОПНп-10.',
+        cell7: 'Комірка №7 (Ввід КРПЗ 10 кВ): КЗО-307В-17, вакуумний вимикач Easypact EXE 12/1250/25, ТС ТОЛУ-10 400/5. Захист від зворотної видачі (Anti-islanding).',
+        ems: 'EMS / Microgrid Controller: координує перехід УЗЕ у Grid-Forming, скидання КТП №4 (Load Shedding), обмеження СЕС P(f)/Modbus та жорсткий Interlock при роботі ДЕС.',
+        cells89: 'Комірки №8–9 КРПЗ 10 кВ: ТВП ТМГ-16/10 (16 кВА) та ТН 3×VTB 10-К для вимірювання U/f і контролю синхронізації.',
+        cell3: 'Комірка №3 (Резерв → УЗЕ): КЗО-307В-17, Easypact EXE 12/1250/25, ТС 150/5, ОПНп-10. Блокується (Interlock) при переході на ДЕС.',
+        trBess: 'Підвищувальний трансформатор вузла УЗЕ: 3,15 МВА (10,5/0,69 кВ), узгоджує PCS 2,5 МВт із шинами КРПЗ 10 кВ.',
+        pcs: 'Power Conversion System (PCS 2,5 МВт): двонаправлений 3~ / DC інвертор з AC та DC комутаційними апаратами. Режими: Grid-Following / Grid-Forming (10 кВ / 50 Гц).',
+        battery: 'Power Module (АКБ LFP 5,0 МВт·год): робоче вікно 10–95% SoC. Запас 10% (~500 кВт·год) утримує шину 10 кВ протягом 15–30 с на час запуску ДЕС.',
+        cell1: 'Комірка №1 КРПЗ 10 кВ: Easypact EXE 12/1250/25, кабель АПвЕоаПу-15 3×120/25. Живить КТП №3 «Чебуречна» та КТП №4 «Водозабір».',
+        ktp3: 'КТП №3 «Чебуречна» (КТП-225-28): 250 кВА, Рр ≈ 100–120 кВт, ККУ 55 кВАр. Залишається в роботі в острівному режимі.',
+        ktp4Breaker: 'Керований автоматичний вимикач КТП №4 (мотор-привід + незалежний розчіплювач): миттєве відключення «Водозабору» (~900 кВт) за командою TRIP від EMS.',
+        ktp4: 'КТП №4 «Водозабір» (КТП-452-28): 1000 кВА, Рр ≈ 900–920 кВт, Iр ≈ 1440 А, ККУ 255 кВАр. Перший ступінь скидання навантаження.',
+        cells2456: 'Комірки №2, 4, 5, 6 КРПЗ 10 кВ: 4 × Easypact EXE 12/1250/25, кабелі АПвЕоаПу-15 3×120/25 до КТП №1, №2 та ТП №5, №6, №7, №8, №10.',
+        trMainGroup: 'Діючі трансформатори 10/0,4 кВ: КТП №1 (2×630), КТП №2 (2×630), ТП №5 (1250), ТП №6 (2×1250), ТП №7 (2×1250), ТП №8 (1250), ТП №10 (1250 кВА).',
+        avrMain: 'Ввідні вимикачі АВР (QN, In = 2000 А) на ТП №5, №6, №8, №10: розмикаються при роботі ДЕС, виключаючи зворотну трансформацію в 10 кВ.',
+        mainLoads: 'Основні споживачі 0,4 кВ ГК «Плай»: готелі, котеджі, насосна, інфраструктура (резервуються від ДЕС через АВР на ТП №5, 6, 8, 10).',
+        pv: 'Мережеві інвертори СЕС (INV) сумарно 3,0 МВт на шинах 0,4 кВ діючих ТП. В острові працюють з УЗЕ (Curtailment по Modbus/P(f)), при ДЕС — блокуються (Interlock).',
+        diesel: 'Резервні ДЕС 5 × 1000 кВА (5 МВА): ТП №5 (1), ТП №6 (2), ТП №8 (1), ТП №10 (1) із шафами АВР In = 2000 А та блокуванням УЗЕ і СЕС.'
+      };
+
+      const MAX_PCS_MW = 2.5;
+      const BATT_CAP_MWH = 5.0;
+      const SOC_DIESEL_THRESHOLD = 10.0;
+      const SOC_CURTAIL_THRESHOLD = 95.0;
+      const RESTORE_DELAY_SEC = 5;
+
+      const state = {
+        mode: 'GRID_TIED',
+        gridOnline: true,
+        soc: 72.0,
+        pvAvail: 1.5,
+        totalLoad: 2.8,
+        bessGridMode: 'arbitrage',
+        fastDrain: false,
+        animPaused: false,
+
+        cell7Closed: true,
+        cell3Closed: true,
+        cell1Closed: true,
+        ktp4Closed: true,
+        avrOnDiesel: false,
+        pcsMode: 'GRID-FOLLOWING',
+        pvBlocked: false,
+        dieselRunning: false,
+        dieselPhase: 'IDLE',
+
+        restoreTimer: 0,
+        timers: [],
+        lastCurtailLogged: false,
+        lastOverloadLogged: false,
+        simStartMs: Date.now()
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function formatClock() {
+        const secTotal = Math.floor((Date.now() - state.simStartMs) / 1000);
+        const mm = String(Math.floor(secTotal / 60)).padStart(2, '0');
+        const ss = String(secTotal % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function addLog(tag, tagClass, message) {
+        const logEl = $('eventLog');
+        const row = document.createElement('div');
+        row.className = 'log-entry';
+        row.innerHTML = `<span class="log-time">${formatClock()}</span><span class="log-tag ${tagClass}">${tag}</span><span class="log-msg"></span>`;
+        row.querySelector('.log-msg').textContent = message;
+        logEl.prepend(row);
+        while (logEl.children.length > 60) {
+          logEl.removeChild(logEl.lastChild);
+        }
+      }
+
+      function pulseSignal(sigId, durationMs = 1500) {
+        const el = $(sigId);
+        if (!el) return;
+        el.classList.add('pulse');
+        const t = setTimeout(() => el.classList.remove('pulse'), durationMs);
+        state.timers.push(t);
+      }
+
+      function clearPendingTimers() {
+        state.timers.forEach((id) => clearTimeout(id));
+        state.timers = [];
+        $('restoreCountdownBox').style.display = 'none';
+      }
+
+      function schedule(delayMs, fn) {
+        const id = setTimeout(fn, delayMs);
+        state.timers.push(id);
+      }
+
+      function triggerGridFault() {
+        clearPendingTimers();
+        state.gridOnline = false;
+        state.lastCurtailLogged = false;
+        state.lastOverloadLogged = false;
+        syncGridControls();
+
+        addLog('АВАРІЯ', 'tag-trip', 'Втрата зовнішньої мережі 35 кВ (ПС №49 «Плав\'я» знеструмлена)');
+        pulseSignal('sigCell7', 1800);
+
+        schedule(450, () => {
+          state.cell7Closed = false;
+          addLog('EMS', 'tag-trip', 'Комірка №7 (Ввід 10 кВ) → ВІДКЛ (захист від зворотної видачі в мережу 35 кВ)');
+          render();
+        });
+
+        schedule(950, () => {
+          state.ktp4Closed = false;
+          pulseSignal('sigKtp4', 2000);
+          addLog('LOAD SHED', 'tag-warn', 'EMS → TRIP керований АВ КТП №4 «Водозабір» (скидання ~0,90 МВт; КТП №3 «Чебуречна» залишається в роботі)');
+          render();
+        });
+
+        if (state.soc > SOC_DIESEL_THRESHOLD) {
+          schedule(1500, () => {
+            state.mode = 'ISLAND_BESS';
+            state.cell3Closed = true;
+            state.pcsMode = 'GRID-FORMING';
+            state.pvBlocked = false;
+            state.avrOnDiesel = false;
+            state.dieselRunning = false;
+            state.dieselPhase = 'IDLE';
+            pulseSignal('sigBess', 2200);
+            pulseSignal('sigCell3', 1800);
+            addLog('ОСТРІВ', 'tag-info', 'УЗЕ PCS (Комірка №3) → Перехід у GRID-FORMING (формування 10,0 кВ / 50,0 Гц на шині)');
+            render();
+          });
+
+          schedule(2100, () => {
+            pulseSignal('sigPv', 1600);
+            addLog('СЕС', 'tag-ok', 'Мережеві інвертори СЕС (INV) → Синхронізація з УЗЕ в острівному режимі');
+            render();
+          });
+        } else {
+          schedule(1400, () => {
+            enterEmergencyDiesel('SoC УЗЕ вже ≤ 10% на момент втрати мережі');
+          });
+        }
+
+        render();
+      }
+
+      function enterEmergencyDiesel(reasonText) {
+        if (state.mode === 'EMERGENCY_DIESEL' && state.dieselRunning) return;
+        clearPendingTimers();
+        state.mode = 'EMERGENCY_DIESEL';
+        state.cell7Closed = false;
+        state.ktp4Closed = false;
+        state.dieselPhase = 'STARTING';
+        state.fastDrain = false;
+        $('fastDrainBtn').classList.remove('active');
+        $('fastDrainBtn').setAttribute('aria-pressed', 'false');
+        $('fastDrainBtn').textContent = '⏩ Прискорити розряд';
+
+        addLog('ТРИВОГА', 'tag-trip', `${reasonText}. EMS / АВР → Команда ПУСК на ДЕС (5 × 1000 кВА)`);
+        pulseSignal('sigDiesel', 2600);
+        render();
+
+        schedule(850, () => {
+          addLog('ДЕС', 'tag-diesel', 'ДЕС (ТП №5, №6, №8, №10) → Вихід на номінальні оберти (0,4 кВ / 50,0 Гц)');
+          render();
+        });
+
+        schedule(1600, () => {
+          state.cell3Closed = false;
+          state.pcsMode = 'BLOCKED';
+          state.pvBlocked = true;
+          pulseSignal('sigCell3', 2200);
+          pulseSignal('sigBess', 2200);
+          pulseSignal('sigPv', 2200);
+          addLog('INTERLOCK', 'tag-trip', 'Жорстке блокування: Комірка №3 (УЗЕ) → ВІДКЛ (BLOCKED), СЕС (INV) → ВІДКЛ (захист від зворотної потужності в ДЕС)');
+          render();
+        });
+
+        schedule(2250, () => {
+          state.avrOnDiesel = true;
+          state.dieselRunning = true;
+          state.dieselPhase = 'RUNNING';
+          addLog('АВР', 'tag-diesel', 'АВР (QN → ВІДКЛ, QR → УВІМК) → Відповідальні навантаження 0,4 кВ переведено на живлення від ДЕС');
+          render();
+        });
+      }
+
+      function triggerGridRestore() {
+        clearPendingTimers();
+        state.gridOnline = true;
+        state.mode = 'GRID_RESTORATION';
+        state.restoreTimer = RESTORE_DELAY_SEC;
+        syncGridControls();
+
+        $('restoreCountdownBox').style.display = 'block';
+        $('restoreSec').textContent = String(state.restoreTimer);
+        addLog('МЕРЕЖА', 'tag-ok', `Мережа 35 кВ з'явилася! Таймер стабілізації (${RESTORE_DELAY_SEC} с симуляції = 30 с реальних)`);
+        pulseSignal('sigCell7', 2000);
+        render();
+
+        function tickCountdown() {
+          state.restoreTimer -= 1;
+          $('restoreSec').textContent = String(Math.max(0, state.restoreTimer));
+          if (state.restoreTimer > 0) {
+            schedule(1000, tickCountdown);
+          } else {
+            $('restoreCountdownBox').style.display = 'none';
+            completeRestorationSequence();
+          }
+          render();
+        }
+
+        schedule(1000, tickCountdown);
+      }
+
+      function completeRestorationSequence() {
+        addLog('EMS', 'tag-ok', 'Мережа 35 кВ стабільна (35 кВ / 50,00 Гц). Повернення на штатну схему');
+
+        const wasDiesel = state.dieselRunning || state.avrOnDiesel;
+
+        if (wasDiesel) {
+          state.avrOnDiesel = false;
+          state.dieselRunning = false;
+          state.dieselPhase = 'COOLDOWN';
+          pulseSignal('sigDiesel', 2000);
+          addLog('АВР', 'tag-diesel', 'АВР → Повернення на основний ввід 10/0,4 кВ; ДЕС → Охолодження → ВИМК');
+          render();
+        }
+
+        schedule(650, () => {
+          state.cell7Closed = true;
+          pulseSignal('sigCell7', 1600);
+          addLog('EMS', 'tag-ok', 'Комірка №7 (Ввід 10 кВ) → УВІМК (подача напруги на шини КРПЗ 10 кВ)');
+          render();
+        });
+
+        schedule(1300, () => {
+          state.cell3Closed = true;
+          state.pcsMode = 'GRID-FOLLOWING';
+          state.pvBlocked = false;
+          pulseSignal('sigCell3', 1600);
+          pulseSignal('sigBess', 1600);
+          pulseSignal('sigPv', 1600);
+          if (state.soc < 75) {
+            state.bessGridMode = 'charge';
+            syncBessModeButtons();
+            addLog('EMS', 'tag-info', 'Знято Interlock: Комірка №3 (УЗЕ) → УВІМК (авто-перехід у режим ЗАРЯД)');
+          } else {
+            addLog('EMS', 'tag-info', 'Знято Interlock: Комірка №3 (УЗЕ) та СЕС (INV) → УВІМК');
+          }
+          render();
+        });
+
+        schedule(1950, () => {
+          state.ktp4Closed = true;
+          pulseSignal('sigKtp4', 1600);
+          addLog('EMS', 'tag-ok', 'Керований вимикач КТП №4 «Водозабір» → УВІМК (навантаження ~0,90 МВт відновлено)');
+          render();
+        });
+
+        schedule(2500, () => {
+          state.dieselPhase = 'IDLE';
+          state.mode = 'GRID_TIED';
+          state.lastCurtailLogged = false;
+          state.lastOverloadLogged = false;
+          addLog('ШТАТНИЙ', 'tag-ok', 'Система повернулася в РЕЖИМ 1 — ШТАТНИЙ (Grid-Tied)');
+          render();
+        });
+      }
+
+      function computePowerFlow() {
+        const ktp4Nominal = state.totalLoad >= 1.3 ? 0.90 : +(state.totalLoad * 0.45).toFixed(2);
+        const ktp3Nominal = Math.min(0.22, +(0.08 + state.totalLoad * 0.025).toFixed(2));
+        const main04Nominal = Math.max(0.2, +(state.totalLoad - ktp4Nominal - ktp3Nominal).toFixed(2));
+
+        const ktp4Active = (state.ktp4Closed && (state.cell7Closed || state.pcsMode === 'GRID-FORMING')) ? ktp4Nominal : 0;
+        const ktp3Active = (state.cell1Closed && (state.cell7Closed || state.pcsMode === 'GRID-FORMING')) ? ktp3Nominal : 0;
+
+        let main04Active = 0;
+        if (state.avrOnDiesel) {
+          main04Active = Math.min(4.0, main04Nominal);
+        } else if (state.cell7Closed || state.pcsMode === 'GRID-FORMING') {
+          main04Active = main04Nominal;
+        }
+
+        const totalActiveLoad = +(ktp4Active + ktp3Active + main04Active).toFixed(2);
+
+        let pvActual = 0;
+        let pvCurtailed = false;
+        let bessPower = 0;
+        let gridPower = 0;
+        let dieselPower = 0;
+        let pcsOverload = false;
+        let busFreq = 50.00;
+        let busVolt = 10.0;
+
+        if (state.cell7Closed && !state.avrOnDiesel) {
+          pvActual = state.pvBlocked ? 0 : state.pvAvail;
+
+          if (state.cell3Closed && state.pcsMode === 'GRID-FOLLOWING') {
+            const netBeforeBess = totalActiveLoad - pvActual;
+            if (state.bessGridMode === 'charge') {
+              bessPower = state.soc < 99.5 ? -Math.min(MAX_PCS_MW, 2.0) : 0;
+            } else if (state.bessGridMode === 'peak') {
+              const peakExcess = netBeforeBess - 1.2;
+              if (peakExcess > 0.05 && state.soc > 15) {
+                bessPower = Math.min(MAX_PCS_MW, peakExcess);
+              } else if (netBeforeBess < 0 && state.soc < 95) {
+                bessPower = -Math.min(MAX_PCS_MW, Math.abs(netBeforeBess));
+              }
+            } else {
+              if (netBeforeBess < 0 && state.soc < 95) {
+                bessPower = -Math.min(MAX_PCS_MW, Math.abs(netBeforeBess));
+              } else if (state.soc > 20) {
+                bessPower = Math.min(MAX_PCS_MW, 1.2, Math.max(0.4, netBeforeBess));
+              }
+            }
+          }
+
+          gridPower = +(totalActiveLoad - pvActual - bessPower).toFixed(2);
+        } else if (state.pcsMode === 'GRID-FORMING' && state.cell3Closed) {
+          const surplus = state.pvAvail - totalActiveLoad;
+          if (surplus > 0) {
+            const maxChargeAllowed = state.soc >= SOC_CURTAIL_THRESHOLD ? 0 : MAX_PCS_MW;
+            if (surplus > maxChargeAllowed + 0.01) {
+              pvActual = +(totalActiveLoad + maxChargeAllowed).toFixed(2);
+              bessPower = -maxChargeAllowed;
+              pvCurtailed = true;
+              busFreq = state.soc >= SOC_CURTAIL_THRESHOLD ? 50.80 : 50.35;
+            } else {
+              pvActual = state.pvAvail;
+              bessPower = -surplus;
+            }
+          } else {
+            pvActual = state.pvAvail;
+            const reqDischarge = totalActiveLoad - pvActual;
+            if (reqDischarge > MAX_PCS_MW + 0.01) {
+              pcsOverload = true;
+              bessPower = reqDischarge;
+              busFreq = 49.40;
+            } else {
+              bessPower = reqDischarge;
+            }
+          }
+          gridPower = 0;
+        } else if (state.avrOnDiesel && state.dieselRunning) {
+          busVolt = 0.0;
+          busFreq = 0.00;
+          dieselPower = main04Active;
+        } else {
+          busVolt = 0.0;
+          busFreq = 0.00;
+        }
+
+        const main10Flow = state.avrOnDiesel ? 0 : +(main04Active - pvActual).toFixed(2);
+
+        return {
+          ktp4Nominal,
+          ktp4Active,
+          ktp3Active,
+          main04Active,
+          totalActiveLoad,
+          pvActual: +pvActual.toFixed(2),
+          pvCurtailed,
+          bessPower: +bessPower.toFixed(2),
+          gridPower: +gridPower.toFixed(2),
+          dieselPower: +dieselPower.toFixed(2),
+          main10Flow,
+          pcsOverload,
+          busVolt,
+          busFreq
+        };
+      }
+
+      function setWireClass(id, cls) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove('wire-grid', 'wire-bess', 'wire-pv', 'wire-diesel', 'wire-dead');
+        el.classList.add(cls);
+      }
+
+      function setFlow(id, active, dir) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.toggle('active', active);
+        el.classList.remove('dir-fwd', 'dir-rev');
+        if (active) el.classList.add(dir === 'rev' ? 'dir-rev' : 'dir-fwd');
+      }
+
+      function setBreaker(rectId, barId, mode, isClosed) {
+        const rect = $(rectId);
+        const bar = $(barId);
+        if (!rect || !bar) return;
+        rect.classList.remove('breaker-closed', 'breaker-bess', 'breaker-open', 'breaker-trip', 'breaker-diesel');
+        rect.classList.add(mode);
+
+        const x = parseFloat(rect.getAttribute('x')) + parseFloat(rect.getAttribute('width')) / 2;
+        const y1 = parseFloat(rect.getAttribute('y')) + 4;
+        const y2 = parseFloat(rect.getAttribute('y')) + parseFloat(rect.getAttribute('height')) - 4;
+        bar.setAttribute('x1', x);
+        bar.setAttribute('y1', y1);
+        bar.setAttribute('x2', isClosed ? x : x + 8);
+        bar.setAttribute('y2', y2);
+
+        const strokeMap = {
+          'breaker-closed': '#15803d',
+          'breaker-bess': '#0369a1',
+          'breaker-open': '#64748b',
+          'breaker-trip': '#b91c1c',
+          'breaker-diesel': '#c2410c'
+        };
+        bar.setAttribute('stroke', strokeMap[mode] || '#64748b');
+      }
+
+      function setBadge(bgId, txtId, text, bgFill, strokeCol, txtFill) {
+        const bg = $(bgId);
+        const txt = $(txtId);
+        if (bg) {
+          bg.setAttribute('fill', bgFill);
+          if (strokeCol) bg.setAttribute('stroke', strokeCol);
+        }
+        if (txt) {
+          txt.textContent = text;
+          txt.setAttribute('fill', txtFill);
+        }
+      }
+
+      function setNodeBox(id, activeClass) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove('active-grid', 'active-bess', 'active-pv', 'active-diesel', 'active-trip', 'active-dead');
+        el.classList.add(activeClass);
+      }
+
+      function fmtMW(v, signed = false) {
+        const abs = Math.abs(v).toFixed(2).replace('.', ',');
+        if (!signed) return `${abs} МВт`;
+        if (Math.abs(v) < 0.005) return '0,00 МВт';
+        return `${v > 0 ? '+' : '−'}${abs} МВт`;
+      }
+
+      function render() {
+        const pf = computePowerFlow();
+
+        if (pf.pvCurtailed && !state.lastCurtailLogged) {
+          state.lastCurtailLogged = true;
+          pulseSignal('sigPv', 1800);
+          addLog('CURTAIL', 'tag-warn', `EMS → Обмеження СЕС (Modbus / P(f) ${pf.busFreq.toFixed(2)} Гц): генерацію знижено до ${fmtMW(pf.pvActual)} (SoC ${Math.round(state.soc)}%)`);
+        } else if (!pf.pvCurtailed) {
+          state.lastCurtailLogged = false;
+        }
+
+        if (pf.pcsOverload && !state.lastOverloadLogged) {
+          state.lastOverloadLogged = true;
+          addLog('ПЕРЕВАНТ.', 'tag-trip', `Увага: запит навантаження на PCS (${fmtMW(pf.bessPower)}) перевищує ліміт 2,50 МВт!`);
+        } else if (!pf.pcsOverload) {
+          state.lastOverloadLogged = false;
+        }
+
+        $('overloadAlert').classList.toggle('visible', pf.pcsOverload);
+
+        const busEnergizedByGrid = state.cell7Closed && state.gridOnline;
+        const busEnergizedByBess = !busEnergizedByGrid && state.pcsMode === 'GRID-FORMING' && state.cell3Closed;
+        const busColorClass = busEnergizedByGrid ? 'wire-grid' : (busEnergizedByBess ? 'wire-bess' : 'wire-dead');
+        const busBoxClass = busEnergizedByGrid ? 'active-grid' : (busEnergizedByBess ? 'active-bess' : 'active-dead');
+
+        // Header Mode Banner
+        const banner = $('modeBanner');
+        banner.dataset.mode = state.mode;
+        const modeTitles = {
+          GRID_TIED: 'РЕЖИМ 1 · ШТАТНИЙ (Grid-Tied)',
+          ISLAND_BESS: 'РЕЖИМ 2 · ОСТРІВНИЙ (УЗЕ Grid-Forming)',
+          EMERGENCY_DIESEL: 'РЕЖИМ 3 · АВАРІЙНИЙ РЕЗЕРВ (ДЕС + Interlock)',
+          GRID_RESTORATION: `РЕЖИМ 4 · ВІДНОВЛЕННЯ МЕРЕЖІ (${state.restoreTimer > 0 ? state.restoreTimer + ' с' : 'синхронізація'})`
+        };
+        $('modeBannerText').textContent = modeTitles[state.mode];
+
+        // EMS Box Texts
+        const emsStateMap = {
+          GRID_TIED: ['Стан: РЕЖИМ 1 — ШТАТНИЙ', '#15803d', 'Команда: Балансування · ' + (state.bessGridMode === 'arbitrage' ? 'Арбітраж' : state.bessGridMode === 'peak' ? 'Компенсація' : 'Заряд')],
+          ISLAND_BESS: ['Стан: РЕЖИМ 2 — ОСТРІВ (УЗЕ)', '#0369a1', pf.pvCurtailed ? 'Команда: КТП №4 TRIP · Curtailment СЕС' : 'Команда: Grid-Forming · КТП №4 TRIP'],
+          EMERGENCY_DIESEL: ['Стан: РЕЖИМ 3 — АВАРІЙНИЙ (ДЕС)', '#c2410c', 'Команда: ДЕС ПУСК · INTERLOCK УЗЕ/СЕС'],
+          GRID_RESTORATION: ['Стан: РЕЖИМ 4 — ВІДНОВЛЕННЯ', '#6d28d9', state.restoreTimer > 0 ? `Таймер стабілізації: ${state.restoreTimer} с` : 'Перемикання АВР та синхронізація']
+        };
+        const [emsTitle, emsCol, emsCmd] = emsStateMap[state.mode];
+        $('emsModeLine').textContent = emsTitle;
+        $('emsModeLine').style.fill = emsCol;
+        $('emsCmdLine').textContent = emsCmd;
+        $('emsBusLine').textContent = pf.busVolt > 0
+          ? `Шина 10 кВ: ${pf.busVolt.toFixed(1).replace('.', ',')} кВ · ${pf.busFreq.toFixed(2).replace('.', ',')} Гц`
+          : 'Шина 10 кВ: ЗНЕСТРУМЛЕНО (0,0 кВ)';
+
+        // KPI Cards
+        $('kpiBus').textContent = pf.busVolt > 0
+          ? `${pf.busVolt.toFixed(1).replace('.', ',')} кВ · ${pf.busFreq.toFixed(2).replace('.', ',')} Гц`
+          : '0,0 кВ · Знеструмлено';
+        $('kpiBus').style.color = busEnergizedByGrid ? '#15803d' : (busEnergizedByBess ? '#0369a1' : '#64748b');
+        $('kpiBusSub').textContent = busEnergizedByGrid
+          ? 'Джерело: ПС 35/10 кВ «Плав\'я»'
+          : (busEnergizedByBess ? 'Джерело: УЗЕ PCS (Grid-Forming)' : 'Живлення 0,4 кВ від ДЕС через АВР');
+
+        $('kpiGrid').textContent = state.gridOnline && state.cell7Closed ? fmtMW(pf.gridPower, true) : '0,00 МВт';
+        $('kpiGrid').style.color = !state.gridOnline ? '#dc2626' : (pf.gridPower < 0 ? '#b45309' : '#15803d');
+        const tdnPct = Math.round((Math.abs(pf.gridPower) / 6.3) * 100);
+        $('kpiGridSub').textContent = !state.gridOnline
+          ? 'АВАРІЯ · Лінія 35 кВ відсутня'
+          : (state.cell7Closed ? `ТДН-6300/35 (завантаження ${tdnPct}%)` : 'Очікування включення Комірки №7');
+
+        const bessDirTxt = pf.bessPower > 0.01 ? 'Розряд' : (pf.bessPower < -0.01 ? 'Заряд' : 'Очікування');
+        $('kpiBess').textContent = `SoC ${Math.round(state.soc)}% · ${fmtMW(pf.bessPower, true)}`;
+        $('kpiBess').style.color = state.pcsMode === 'BLOCKED' || pf.pcsOverload ? '#dc2626' : '#0369a1';
+        $('kpiBessSub').textContent = state.pcsMode === 'BLOCKED'
+          ? 'INTERLOCK · Заблоковано (ДЕС)'
+          : `${state.pcsMode} · ${bessDirTxt}`;
+
+        $('kpiPv').textContent = fmtMW(pf.pvActual);
+        $('kpiPv').style.color = state.pvBlocked ? '#64748b' : '#b45309';
+        $('kpiPvSub').textContent = state.pvBlocked
+          ? 'INTERLOCK · Відключено при ДЕС'
+          : (pf.pvCurtailed ? `Curtailment (доступно ${fmtMW(state.pvAvail)})` : '100% доступної інсоляції');
+
+        $('kpiLoad').textContent = fmtMW(pf.totalActiveLoad);
+        $('kpiLoadSub').textContent = state.ktp4Closed && pf.ktp4Active > 0
+          ? `КТП №4 «Водозабір»: УВІМК (${fmtMW(pf.ktp4Active)})`
+          : `КТП №4 «Водозабір»: СКИНУТО (−${fmtMW(pf.ktp4Nominal)})`;
+
+        $('kpiDiesel').textContent = fmtMW(pf.dieselPower);
+        $('kpiDiesel').style.color = state.dieselRunning ? '#c2410c' : '#64748b';
+        $('kpiDieselSub').textContent = state.dieselPhase === 'RUNNING'
+          ? 'В РОБОТІ · АВР на резерві (QR)'
+          : (state.dieselPhase === 'STARTING' ? 'ПУСК · Розкрутка генераторів...' : (state.dieselPhase === 'COOLDOWN' ? 'Охолодження → СТОП' : 'Очікування · АВР на вводі 10 кВ'));
+
+        // Sliders
+        const mwhLeft = ((state.soc / 100) * BATT_CAP_MWH).toFixed(2).replace('.', ',');
+        $('socSlider').value = String(Math.round(state.soc));
+        $('socReadout').textContent = `${Math.round(state.soc)}% (${mwhLeft} МВт·год)`;
+        $('socReadout').style.color = state.soc <= 10 ? '#dc2626' : (state.soc <= 25 ? '#c2410c' : '#0369a1');
+        $('pvReadout').textContent = fmtMW(state.pvAvail);
+        $('loadReadout').textContent = fmtMW(state.totalLoad);
+
+        // ==================== SVG UPDATES ====================
+
+        // 1. Grid 35 kV, TDN-6300, Cell 7
+        const gridWireCls = state.gridOnline ? 'wire-grid' : 'wire-dead';
+        const gridFlowActive = state.gridOnline && state.cell7Closed && Math.abs(pf.gridPower) > 0.02;
+        const gridDir = pf.gridPower >= 0 ? 'fwd' : 'rev';
+
+        setNodeBox('boxGrid35', state.gridOnline ? 'active-grid' : 'active-trip');
+        $('iconGridCircle').setAttribute('stroke', state.gridOnline ? '#16a34a' : '#dc2626');
+        $('iconGridWave').setAttribute('stroke', state.gridOnline ? '#16a34a' : '#dc2626');
+        $('txtGridLineMeta').textContent = state.gridOnline
+          ? 'КЛ-35 кВ · АПвЕогаПу 3×120 · УВІМК'
+          : 'АВАРІЯ · Втрата напруги 35 кВ!';
+
+        setWireClass('wGridTop', gridWireCls);
+        setFlow('fGridTop', gridFlowActive, gridDir);
+        $('trMainTop').setAttribute('stroke', state.gridOnline ? '#0f172a' : '#94a3b8');
+        $('trMainBot').setAttribute('stroke', state.gridOnline ? '#0f172a' : '#94a3b8');
+
+        setWireClass('wCell7In', gridWireCls);
+        setFlow('fCell7In', gridFlowActive, gridDir);
+        setWireClass('wCell7Out', busColorClass);
+        setFlow('fCell7Out', gridFlowActive, gridDir);
+
+        const gridArrow = pf.gridPower > 0.02 ? '↓' : (pf.gridPower < -0.02 ? '↑' : '');
+        setBadge('pillGridPwrBg', 'txtGridPwr',
+          state.gridOnline && state.cell7Closed ? `${fmtMW(pf.gridPower, true)} ${gridArrow}`.trim() : '0,00 МВт',
+          state.gridOnline ? '#dcfce7' : '#fee2e2',
+          state.gridOnline ? '#16a34a' : '#dc2626',
+          state.gridOnline ? '#14532d' : '#991b1b'
+        );
+
+        setBreaker('brkCell7', 'brkCell7Bar', state.cell7Closed ? 'breaker-closed' : (state.gridOnline ? 'breaker-open' : 'breaker-trip'), state.cell7Closed);
+        setBadge('badgeCell7Bg', 'badgeCell7Txt',
+          state.cell7Closed ? 'УВІМК' : (state.gridOnline ? 'ВИМК' : 'TRIP'),
+          state.cell7Closed ? '#dcfce7' : '#fee2e2',
+          state.cell7Closed ? '#16a34a' : '#dc2626',
+          state.cell7Closed ? '#14532d' : '#991b1b'
+        );
+
+        // 2. 10 kV Busbar & Cells 8-9
+        setWireClass('bus10kV', busColorClass);
+        setWireClass('wBusSense', busColorClass);
+        setNodeBox('boxSense', busBoxClass);
+        setBadge('senseStatusBg', 'senseStatusTxt',
+          pf.busVolt > 0
+            ? `U = ${pf.busVolt.toFixed(1).replace('.', ',')} кВ · f = ${pf.busFreq.toFixed(2).replace('.', ',')} Гц · ${busEnergizedByBess ? 'ОСТРІВ' : 'НОРМА'}`
+            : 'U = 0,0 кВ · ШИНА ЗНЕСТРУМЛЕНА',
+          busEnergizedByGrid ? '#dcfce7' : (busEnergizedByBess ? '#e0f2fe' : '#f1f5f9'),
+          busEnergizedByGrid ? '#16a34a' : (busEnergizedByBess ? '#0284c7' : '#94a3b8'),
+          busEnergizedByGrid ? '#14532d' : (busEnergizedByBess ? '#0c4a6e' : '#475569')
+        );
+
+        // 3. Branch 1 — Cell 3 & УЗЕ (PCS + Battery Stack)
+        const bessOnline = state.cell3Closed && state.pcsMode !== 'BLOCKED';
+        const bessWireCls = bessOnline ? 'wire-bess' : 'wire-dead';
+        const bessFlowActive = bessOnline && Math.abs(pf.bessPower) > 0.02;
+        const bessDir = pf.bessPower >= 0 ? 'rev' : 'fwd';
+
+        setWireClass('wCell3Top', busColorClass);
+        setFlow('fCell3Top', bessFlowActive, bessDir);
+        setWireClass('wCell3Mid', bessWireCls);
+        setFlow('fCell3Mid', bessFlowActive, bessDir);
+        setWireClass('wCell3Low', bessWireCls);
+        setFlow('fCell3Low', bessFlowActive, bessDir);
+        setWireClass('wBessDc', bessWireCls);
+        setFlow('fBessDc', bessFlowActive, bessDir);
+
+        setBreaker('brkCell3', 'brkCell3Bar', state.cell3Closed ? 'breaker-bess' : 'breaker-trip', state.cell3Closed);
+        setBadge('badgeCell3Bg', 'badgeCell3Txt',
+          state.cell3Closed ? 'УВІМК' : 'INTERLOCK',
+          state.cell3Closed ? '#e0f2fe' : '#fee2e2',
+          state.cell3Closed ? '#0284c7' : '#dc2626',
+          state.cell3Closed ? '#0c4a6e' : '#991b1b'
+        );
+
+        $('trBessTop').setAttribute('stroke', bessOnline ? '#0f172a' : '#94a3b8');
+        $('trBessBot').setAttribute('stroke', bessOnline ? '#0f172a' : '#94a3b8');
+
+        setNodeBox('boxPcs', state.pcsMode === 'BLOCKED' || pf.pcsOverload ? 'active-trip' : (bessOnline ? 'active-bess' : 'active-dead'));
+        setBadge('badgePcsBg', 'badgePcsTxt',
+          pf.pcsOverload ? 'ПЕРЕВАНТАЖ.!' : state.pcsMode,
+          state.pcsMode === 'BLOCKED' || pf.pcsOverload ? '#fee2e2' : (state.pcsMode === 'GRID-FORMING' ? '#bae6fd' : '#e0f2fe'),
+          state.pcsMode === 'BLOCKED' || pf.pcsOverload ? '#dc2626' : '#0284c7',
+          state.pcsMode === 'BLOCKED' || pf.pcsOverload ? '#991b1b' : '#0c4a6e'
+        );
+
+        const bessArrow = pf.bessPower > 0.02 ? '↑' : (pf.bessPower < -0.02 ? '↓' : '');
+        $('txtPcsPwr').textContent = `${fmtMW(pf.bessPower, true)} ${bessArrow}`.trim();
+        $('txtPcsPwr').style.fill = pf.pcsOverload || state.pcsMode === 'BLOCKED' ? '#dc2626' : (pf.bessPower < -0.02 ? '#15803d' : '#0369a1');
+        $('txtPcsDirSub').textContent = state.pcsMode === 'BLOCKED'
+          ? 'Блокування (ДЕС)'
+          : (pf.bessPower > 0.02 ? 'Віддача в 10 кВ' : (pf.bessPower < -0.02 ? 'Заряд батареї' : 'Очікування'));
+
+        // Battery Gauge
+        setNodeBox('boxBattery', state.soc <= 10 ? 'active-trip' : (bessOnline ? 'active-bess' : 'active-dead'));
+        const fillW = Math.max(0, Math.round((state.soc / 100) * 116));
+        const battColor = state.soc <= 10 ? '#ef4444' : (state.soc <= 25 ? '#f97316' : (pf.bessPower < -0.02 ? '#22c55e' : '#38bdf8'));
+        $('battFillBar').setAttribute('width', String(fillW));
+        $('battFillBar').setAttribute('fill', battColor);
+        $('battFillBar').classList.toggle('warn-blink', state.soc <= 10);
+        $('txtBattSoc').textContent = `SoC ${Math.round(state.soc)}%`;
+        $('txtBattEnergy').textContent = `${mwhLeft} МВт·год (LFP)`;
+        $('txtBattState').textContent = state.soc <= 10 ? 'Досягнуто поріг ≤10%!' : 'Поріг ДЕС: ≤10%';
+
+        // 4. Branch 2 — Cell 1 (KTP 3 + KTP 4)
+        const cell1HasPwr = state.cell1Closed && pf.busVolt > 0;
+        const cell1Flow = cell1HasPwr && (pf.ktp3Active + pf.ktp4Active) > 0.01;
+        setWireClass('wCell1Top', busColorClass);
+        setFlow('fCell1Top', cell1Flow, 'fwd');
+        setWireClass('wCell1Trunk', cell1HasPwr ? busColorClass : 'wire-dead');
+        setFlow('fCell1Trunk', cell1Flow, 'fwd');
+
+        setBreaker('brkCell1', 'brkCell1Bar', state.cell1Closed ? (busEnergizedByBess ? 'breaker-bess' : 'breaker-closed') : 'breaker-open', state.cell1Closed);
+        setBadge('badgeCell1Bg', 'badgeCell1Txt',
+          state.cell1Closed ? 'УВІМК' : 'ВИМК',
+          state.cell1Closed ? (busEnergizedByBess ? '#e0f2fe' : '#dcfce7') : '#f1f5f9',
+          state.cell1Closed ? (busEnergizedByBess ? '#0284c7' : '#16a34a') : '#94a3b8',
+          state.cell1Closed ? (busEnergizedByBess ? '#0c4a6e' : '#14532d') : '#475569'
+        );
+
+        // KTP 3 "Cheburechna"
+        const ktp3Live = pf.ktp3Active > 0;
+        setWireClass('wKtp3', ktp3Live ? busColorClass : 'wire-dead');
+        setFlow('fKtp3', ktp3Live, 'fwd');
+        setWireClass('wKtp3Low', ktp3Live ? busColorClass : 'wire-dead');
+        $('trKtp3Top').setAttribute('stroke', ktp3Live ? '#0f172a' : '#94a3b8');
+        $('trKtp3Bot').setAttribute('stroke', ktp3Live ? '#0f172a' : '#94a3b8');
+        setNodeBox('boxKtp3', ktp3Live ? busBoxClass : 'active-dead');
+        $('txtKtp3Pwr').textContent = fmtMW(pf.ktp3Active);
+        setBadge('badgeKtp3Bg', 'badgeKtp3Txt',
+          ktp3Live ? (busEnergizedByBess ? 'ОСТРІВ УЗЕ' : 'В РОБОТІ') : 'ЗНЕСТРУМЛ.',
+          ktp3Live ? (busEnergizedByBess ? '#e0f2fe' : '#dcfce7') : '#f1f5f9',
+          ktp3Live ? (busEnergizedByBess ? '#0284c7' : '#16a34a') : '#94a3b8',
+          ktp3Live ? (busEnergizedByBess ? '#0c4a6e' : '#14532d') : '#475569'
+        );
+
+        // KTP 4 "Vodozabir"
+        const ktp4Live = pf.ktp4Active > 0;
+        setWireClass('wKtp4Top', cell1HasPwr ? busColorClass : 'wire-dead');
+        setFlow('fKtp4Top', ktp4Live, 'fwd');
+        setWireClass('wKtp4Bot', ktp4Live ? busColorClass : 'wire-dead');
+        setFlow('fKtp4Bot', ktp4Live, 'fwd');
+        setWireClass('wKtp4Low', ktp4Live ? busColorClass : 'wire-dead');
+
+        setBreaker('brkKtp4', 'brkKtp4Bar', state.ktp4Closed ? 'breaker-closed' : 'breaker-trip', state.ktp4Closed);
+        setBadge('badgeKtp4BrkBg', 'badgeKtp4BrkTxt',
+          state.ktp4Closed ? 'УВІМК' : 'TRIP',
+          state.ktp4Closed ? '#dcfce7' : '#fee2e2',
+          state.ktp4Closed ? '#16a34a' : '#dc2626',
+          state.ktp4Closed ? '#14532d' : '#991b1b'
+        );
+
+        $('trKtp4Top').setAttribute('stroke', ktp4Live ? '#0f172a' : '#94a3b8');
+        $('trKtp4Bot').setAttribute('stroke', ktp4Live ? '#0f172a' : '#94a3b8');
+        setNodeBox('boxKtp4', ktp4Live ? busBoxClass : (state.ktp4Closed ? 'active-dead' : 'active-trip'));
+        $('txtKtp4Pwr').textContent = fmtMW(pf.ktp4Active);
+        setBadge('badgeKtp4Bg', 'badgeKtp4Txt',
+          ktp4Live ? 'В РОБОТІ' : (!state.ktp4Closed ? 'СКИНУТО (EMS)' : 'ЗНЕСТРУМЛ.'),
+          ktp4Live ? '#dcfce7' : (!state.ktp4Closed ? '#fee2e2' : '#f1f5f9'),
+          ktp4Live ? '#16a34a' : (!state.ktp4Closed ? '#dc2626' : '#94a3b8'),
+          ktp4Live ? '#14532d' : (!state.ktp4Closed ? '#991b1b' : '#475569')
+        );
+
+        // 5. Branch 3 — Cells 2,4,5,6 -> 0.4 kV Busbar
+        const main10Live = pf.busVolt > 0 && !state.avrOnDiesel;
+        const main10WireCls = main10Live ? (pf.main10Flow < -0.02 ? 'wire-pv' : busColorClass) : 'wire-dead';
+        const main10FlowActive = main10Live && Math.abs(pf.main10Flow) > 0.02;
+        const main10Dir = pf.main10Flow >= 0 ? 'fwd' : 'rev';
+
+        setWireClass('wMainTop', main10WireCls);
+        setFlow('fMainTop', main10FlowActive, main10Dir);
+        setWireClass('wMainMid', main10WireCls);
+        setFlow('fMainMid', main10FlowActive, main10Dir);
+        setWireClass('wMainLow', main10WireCls);
+        setFlow('fMainLow', main10FlowActive, main10Dir);
+        setWireClass('wMainBusIn', main10WireCls);
+        setFlow('fMainBusIn', main10FlowActive, main10Dir);
+
+        setBreaker('brkMain', 'brkMainBar', pf.busVolt > 0 ? (busEnergizedByBess ? 'breaker-bess' : 'breaker-closed') : 'breaker-open', true);
+        setBreaker('brkAvrMain', 'brkAvrMainBar', !state.avrOnDiesel && pf.busVolt > 0 ? (busEnergizedByBess ? 'breaker-bess' : 'breaker-closed') : 'breaker-open', !state.avrOnDiesel);
+
+        $('trGrpTop').setAttribute('stroke', main10Live ? '#0f172a' : '#94a3b8');
+        $('trGrpBot').setAttribute('stroke', main10Live ? '#0f172a' : '#94a3b8');
+
+        const mainArrow = pf.main10Flow > 0.02 ? '↓' : (pf.main10Flow < -0.02 ? '↑' : '');
+        setBadge('pillMainPwrBg', 'txtMain10Pwr',
+          main10Live ? `${fmtMW(Math.abs(pf.main10Flow))} ${mainArrow}`.trim() : '0,00 МВт',
+          !main10Live ? '#f1f5f9' : (pf.main10Flow < -0.02 ? '#fef9c3' : (busEnergizedByBess ? '#e0f2fe' : '#dcfce7')),
+          !main10Live ? '#94a3b8' : (pf.main10Flow < -0.02 ? '#ca8a04' : (busEnergizedByBess ? '#0284c7' : '#16a34a')),
+          !main10Live ? '#475569' : (pf.main10Flow < -0.02 ? '#854d0e' : (busEnergizedByBess ? '#0c4a6e' : '#14532d'))
+        );
+
+        // 0.4 kV Busbar & Main Loads
+        const bus04Cls = state.avrOnDiesel
+          ? 'wire-diesel'
+          : (pf.busVolt > 0 ? (pf.pvActual >= pf.main04Active && pf.pvActual > 0.05 ? 'wire-pv' : busColorClass) : 'wire-dead');
+        const bus04BoxCls = state.avrOnDiesel ? 'active-diesel' : (pf.busVolt > 0 ? busBoxClass : 'active-dead');
+
+        setWireClass('bus04kV', bus04Cls);
+        setWireClass('wLoad04', bus04Cls);
+        setFlow('fLoad04', pf.main04Active > 0.02, 'fwd');
+
+        setNodeBox('boxMainLoads', bus04BoxCls);
+        $('txtMainLoadPwr').textContent = fmtMW(pf.main04Active);
+        setBadge('badgeLoadBg', 'badgeLoadTxt',
+          state.avrOnDiesel ? 'ВІД ДЕС (АВР)' : (busEnergizedByBess ? 'ОСТРІВ УЗЕ+СЕС' : (busEnergizedByGrid ? 'ВІД МЕРЕЖІ/СЕС' : 'ЗНЕСТРУМЛ.')),
+          state.avrOnDiesel ? '#ffedd5' : (busEnergizedByBess ? '#e0f2fe' : (busEnergizedByGrid ? '#dcfce7' : '#f1f5f9')),
+          state.avrOnDiesel ? '#ea580c' : (busEnergizedByBess ? '#0284c7' : (busEnergizedByGrid ? '#16a34a' : '#94a3b8')),
+          state.avrOnDiesel ? '#7c2d12' : (busEnergizedByBess ? '#0c4a6e' : (busEnergizedByGrid ? '#14532d' : '#475569'))
+        );
+
+        // 6. Solar PV 3 MW (Exact INV symbol)
+        const pvGenerating = !state.pvBlocked && pf.pvActual > 0.02 && pf.busVolt > 0;
+        setWireClass('wPvTop', pvGenerating ? 'wire-pv' : 'wire-dead');
+        setFlow('fPvTop', pvGenerating, 'rev');
+        setWireClass('wPvBot', pvGenerating ? 'wire-pv' : 'wire-dead');
+        setFlow('fPvBot', pvGenerating, 'rev');
+        setWireClass('wPvArray', pvGenerating ? 'wire-pv' : 'wire-dead');
+        setFlow('fPvArray', pvGenerating, 'rev');
+
+        const pvBrk = $('brkPv');
+        const pvBar = $('brkPvBar');
+        if (state.pvBlocked) {
+          setBreaker('brkPv', 'brkPvBar', 'breaker-trip', false);
+          pvBrk.style.stroke = '';
+          pvBrk.style.fill = '';
+        } else {
+          pvBrk.classList.remove('breaker-closed', 'breaker-bess', 'breaker-open', 'breaker-trip', 'breaker-diesel');
+          pvBrk.style.stroke = pvGenerating ? '#ca8a04' : '#64748b';
+          pvBrk.style.fill = pvGenerating ? '#fef9c3' : '#ffffff';
+          pvBar.setAttribute('x1', '962');
+          pvBar.setAttribute('y1', '460');
+          pvBar.setAttribute('x2', '962');
+          pvBar.setAttribute('y2', '476');
+          pvBar.setAttribute('stroke', pvGenerating ? '#854d0e' : '#64748b');
+        }
+
+        $('pvInvBox').setAttribute('stroke', state.pvBlocked ? '#dc2626' : '#0f172a');
+        $('pvInvBox').setAttribute('fill', state.pvBlocked ? '#fef2f2' : (pvGenerating ? '#fffbeb' : '#ffffff'));
+
+        setNodeBox('boxPv', state.pvBlocked ? 'active-trip' : (pvGenerating ? 'active-pv' : 'active-dead'));
+        $('txtPvPwr').textContent = pvGenerating ? `${fmtMW(pf.pvActual)} ↑` : '0,00 МВт';
+        $('txtPvPwr').style.fill = pvGenerating ? '#b45309' : '#64748b';
+        setBadge('badgePvBg', 'badgePvTxt',
+          state.pvBlocked ? 'INTERLOCK' : (pf.pvCurtailed ? 'CURTAILMENT' : (pvGenerating ? 'ГЕНЕРАЦІЯ' : 'ОЧІКУВАННЯ')),
+          state.pvBlocked ? '#fee2e2' : (pvGenerating ? '#fef9c3' : '#f1f5f9'),
+          state.pvBlocked ? '#dc2626' : (pvGenerating ? '#ca8a04' : '#94a3b8'),
+          state.pvBlocked ? '#991b1b' : (pvGenerating ? '#854d0e' : '#475569')
+        );
+
+        // 7. Diesel Generators + AVR
+        const dLive = state.avrOnDiesel && state.dieselRunning;
+        setWireClass('wDieselTop', dLive ? 'wire-diesel' : 'wire-dead');
+        setFlow('fDieselTop', dLive, 'rev');
+        setWireClass('wDieselBot', dLive ? 'wire-diesel' : 'wire-dead');
+        setFlow('fDieselBot', dLive, 'rev');
+        setWireClass('wDieselGen', dLive ? 'wire-diesel' : 'wire-dead');
+        setFlow('fDieselGen', dLive, 'rev');
+
+        setBreaker('brkDiesel', 'brkDieselBar', dLive ? 'breaker-diesel' : 'breaker-open', dLive);
+        $('genDieselCircle').setAttribute('stroke', dLive || state.dieselPhase === 'STARTING' ? '#ea580c' : '#0f172a');
+        $('genDieselCircle').setAttribute('fill', dLive ? '#fff7ed' : '#ffffff');
+
+        setNodeBox('boxDiesel', dLive || state.dieselPhase === 'STARTING' ? 'active-diesel' : 'active-dead');
+        $('txtDieselPwr').textContent = dLive ? `${fmtMW(pf.dieselPower)} ↑` : '0,00 МВт';
+        $('txtDieselPwr').style.fill = dLive ? '#c2410c' : '#64748b';
+
+        const dBadgeMap = {
+          IDLE: ['ОЧІКУВАННЯ', '#f1f5f9', '#94a3b8', '#475569'],
+          STARTING: ['ПУСК...', '#ffedd5', '#ea580c', '#9a3412'],
+          RUNNING: ['РОБОТА (АВР)', '#ffedd5', '#ea580c', '#7c2d12'],
+          COOLDOWN: ['ОХОЛОДЖЕННЯ', '#fef3c7', '#d97706', '#92400e']
+        };
+        const [dTxt, dBg, dStr, dCol] = dBadgeMap[state.dieselPhase] || dBadgeMap.IDLE;
+        setBadge('badgeDieselBg', 'badgeDieselTxt', dTxt, dBg, dStr, dCol);
+      }
+
+      // Real-time SoC integration loop (250 ms)
+      setInterval(() => {
+        if (state.animPaused) return;
+        const pf = computePowerFlow();
+        if (Math.abs(pf.bessPower) < 0.02 || !state.cell3Closed || state.pcsMode === 'BLOCKED') return;
+
+        const speedMultiplier = state.fastDrain ? 900 : 120;
+        const dtHours = (0.25 / 3600) * speedMultiplier;
+        const deltaSoc = -(pf.bessPower / BATT_CAP_MWH) * dtHours * 100;
+
+        state.soc = Math.max(0, Math.min(100, state.soc + deltaSoc));
+
+        if (state.mode === 'ISLAND_BESS' && !state.gridOnline && state.soc <= SOC_DIESEL_THRESHOLD) {
+          state.soc = SOC_DIESEL_THRESHOLD;
+          enterEmergencyDiesel('Критичний розряд УЗЕ: SoC досяг 10% (залишок 500 кВт·год на пуск ДЕС)');
+          return;
+        }
+
+        render();
+      }, 250);
+
+      // UI Bindings
+      function syncGridControls() {
+        const sw = $('gridSwitch');
+        const btn = $('gridToggleBtn');
+        sw.checked = state.gridOnline;
+        if (state.gridOnline) {
+          btn.className = 'grid-action-btn is-online';
+          btn.textContent = '⚡ Імітувати АВАРІЮ мережі 35 кВ';
+        } else {
+          btn.className = 'grid-action-btn is-offline';
+          btn.textContent = '✅ Відновити мережу 35 кВ («Плав\'я»)';
+        }
+      }
+
+      function syncBessModeButtons() {
+        document.querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.bessMode === state.bessGridMode);
+        });
+      }
+
+      function handleGridToggle(newOnline) {
+        if (newOnline === state.gridOnline) return;
+        if (!newOnline) triggerGridFault();
+        else triggerGridRestore();
+      }
+
+      $('gridSwitch').addEventListener('change', (e) => handleGridToggle(e.target.checked));
+      $('gridToggleBtn').addEventListener('click', () => handleGridToggle(!state.gridOnline));
+
+      $('socSlider').addEventListener('input', (e) => {
+        state.soc = parseFloat(e.target.value);
+        if (state.mode === 'ISLAND_BESS' && !state.gridOnline && state.soc <= SOC_DIESEL_THRESHOLD) {
+          enterEmergencyDiesel('Ручне зниження SoC УЗЕ ≤ 10% в острівному режимі');
+        } else {
+          render();
+        }
+      });
+
+      $('pvSlider').addEventListener('input', (e) => {
+        state.pvAvail = parseFloat(e.target.value);
+        render();
+      });
+
+      $('loadSlider').addEventListener('input', (e) => {
+        state.totalLoad = parseFloat(e.target.value);
+        render();
+      });
+
+      $('fastDrainBtn').addEventListener('click', () => {
+        state.fastDrain = !state.fastDrain;
+        const btn = $('fastDrainBtn');
+        btn.classList.toggle('active', state.fastDrain);
+        btn.setAttribute('aria-pressed', String(state.fastDrain));
+        btn.textContent = state.fastDrain ? '⏹ Зупинити прискорення' : '⏩ Прискорити розряд';
+        if (state.fastDrain) {
+          addLog('СИМУЛ.', 'tag-warn', 'Увімкнено прискорений розряд/заряд УЗЕ для демонстрації переходу на ДЕС');
+        }
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.bessGridMode = btn.dataset.bessMode;
+          syncBessModeButtons();
+          const names = { arbitrage: 'Арбітраж', peak: 'Компенсація піків', charge: 'Заряд' };
+          addLog('УЗЕ', 'tag-info', `Обрано штатний режим УЗЕ: «${names[state.bessGridMode]}»`);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          state.fastDrain = false;
+          $('fastDrainBtn').classList.remove('active');
+          $('fastDrainBtn').setAttribute('aria-pressed', 'false');
+          $('fastDrainBtn').textContent = '⏩ Прискорити розряд';
+
+          if (p === 'normal') {
+            clearPendingTimers();
+            state.gridOnline = true;
+            state.mode = 'GRID_TIED';
+            state.soc = 72;
+            state.pvAvail = 1.8;
+            state.totalLoad = 2.6;
+            state.bessGridMode = 'arbitrage';
+            state.cell7Closed = true;
+            state.cell3Closed = true;
+            state.ktp4Closed = true;
+            state.avrOnDiesel = false;
+            state.dieselRunning = false;
+            state.dieselPhase = 'IDLE';
+            state.pcsMode = 'GRID-FOLLOWING';
+            state.pvBlocked = false;
+            $('pvSlider').value = '1.8';
+            $('loadSlider').value = '2.6';
+            syncGridControls();
+            syncBessModeButtons();
+            addLog('ПРЕСЕТ', 'tag-ok', 'Сценарій «Штатний день» (Мережа УВІМК, СЕС 1,8 МВт, Навантаження 2,6 МВт)');
+            render();
+          } else if (p === 'island_sun') {
+            state.soc = 88;
+            state.pvAvail = 3.0;
+            state.totalLoad = 2.1;
+            $('pvSlider').value = '3.0';
+            $('loadSlider').value = '2.1';
+            addLog('ПРЕСЕТ', 'tag-info', 'Сценарій «Острів + СЕС 3 МВт» — заряд УЗЕ та Curtailment при SoC ≥ 95%');
+            triggerGridFault();
+          } else if (p === 'winter_peak') {
+            state.soc = 65;
+            state.pvAvail = 0.2;
+            state.totalLoad = 3.3;
+            $('pvSlider').value = '0.2';
+            $('loadSlider').value = '3.3';
+            addLog('ПРЕСЕТ', 'tag-warn', 'Сценарій «Зимовий пік 3,3 МВт» — відключення КТП №4 (−0,9 МВт) втримує УЗЕ ≤ 2,5 МВт');
+            triggerGridFault();
+          } else if (p === 'low_soc_diesel') {
+            state.soc = 14;
+            state.pvAvail = 0.0;
+            state.totalLoad = 2.5;
+            $('pvSlider').value = '0.0';
+            $('loadSlider').value = '2.5';
+            addLog('ПРЕСЕТ', 'tag-diesel', 'Сценарій «Аварія з SoC 14%» — швидкий розряд до 10% і автозапуск ДЕС + Interlock');
+            triggerGridFault();
+            schedule(2200, () => {
+              state.fastDrain = true;
+              $('fastDrainBtn').classList.add('active');
+              $('fastDrainBtn').setAttribute('aria-pressed', 'true');
+              $('fastDrainBtn').textContent = '⏹ Зупинити прискорення';
+            });
+          }
+        });
+      });
+
+      $('toggleEmsBtn').addEventListener('click', () => {
+        const app = $('app');
+        const hidden = app.classList.toggle('hide-ems');
+        const btn = $('toggleEmsBtn');
+        btn.setAttribute('aria-pressed', String(!hidden));
+        btn.textContent = hidden ? 'Зв\'язок EMS: Приховано' : 'Зв\'язок EMS: Показано';
+      });
+
+      $('pauseAnimBtn').addEventListener('click', () => {
+        state.animPaused = !state.animPaused;
+        $('app').classList.toggle('anim-paused', state.animPaused);
+        $('pauseAnimBtn').textContent = state.animPaused ? 'Продовжити анімацію' : 'Пауза анімації';
+      });
+
+      $('clearLogBtn').addEventListener('click', () => {
+        $('eventLog').innerHTML = '';
+        addLog('СИСТЕМА', 'tag-info', 'Журнал подій очищено');
+      });
+
+      document.querySelectorAll('.clickable-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const key = node.dataset.info;
+          if (NODE_INFO[key]) {
+            $('inspectorBar').innerHTML = `<span><strong>Паспорт вузла:</strong> ${NODE_INFO[key]}</span>`;
+          }
+        });
+      });
+
+      // Boot
+      if (!('switch' in HTMLInputElement.prototype)) {
+        $('gridSwitch').setAttribute('role', 'switch');
+      }
+      addLog('СИСТЕМА', 'tag-ok', 'Однолінійна схема ГК «Плай» (білий креслярський стиль, IEC 60617) готова до симуляції.');
+      render();
+    })();
+  </script>
+
+<!-- Auto-injected schematic availability timer -->
+<script>
+(function() {
+  const EXPIRES_ISO = "2026-12-25T07:15:56Z";
+  const TTL_DAYS = 7;
+  if (!EXPIRES_ISO) return;
+  const exp = new Date(EXPIRES_ISO);
+  const now = new Date();
+  const fmt = exp.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  // Add subtle validity badge to header if present
+  const actions = document.querySelector('.header-actions');
+  if (actions && !document.getElementById('ttlBadge')) {
+    const badge = document.createElement('span');
+    badge.id = 'ttlBadge';
+    badge.className = 'status-pill';
+    badge.title = 'Автоматичне видалення схеми після завершення терміну дії';
+    badge.textContent = '⏳ До ' + fmt;
+    actions.prepend(badge);
+  }
+
+  // Immediate client-side lockout once expired (even before daily GitHub Action runs)
+  if (now >= exp) {
+    document.body.innerHTML = `
+      <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+        <div style="max-width:520px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:28px;text-align:center;box-shadow:0 10px 25px rgba(15,23,42,0.06);">
+          <div style="font-size:40px;margin-bottom:10px;">⏳</div>
+          <h1 style="margin:0 0 10px;font-size:1.3rem;">Термін дії посилання завершився</h1>
+          <p style="margin:0 0 16px;font-size:0.95rem;color:#475569;line-height:1.5;">
+            Доступ до інтерактивної електричної схеми був активний протягом <strong>${TTL_DAYS} дн.</strong> (до <strong>${fmt}</strong>) і вже автоматично закритий.
+          </p>
+          <p style="margin:0;font-size:0.85rem;color:#64748b;">
+            Зверніться до інженера <strong>ПП «ПРАВИЛЬНЕ ЕЛЕКТРОЖИВЛЕННЯ»</strong> для отримання нового посилання.
+          </p>
+        </div>
+      </main>`;
+  }
+})();
+</script>
+
+</body>
+</html>
